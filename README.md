@@ -1,12 +1,13 @@
 # Pkmn Scanner
 
 An Android app for managing and tracking Pokémon card collections.
-The app language is either English or German.
+The app language is currently only German.
+Next Version will support English too.
 
 ## Features
 
 - Scan Pokémon cards.
-- Manage your card collection and wishlists.
+- Manage card collection and wishlists.
 - Track card variants and quantities.
 - View card details and estimated values.
 - Organize cards by set.
