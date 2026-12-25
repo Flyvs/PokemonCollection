@@ -1,19 +1,26 @@
 *.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
+
+# Gradle and Kotlin build data
+.gradle/
+.kotlin/
+**/build/
+local.properties
+
+# Android Studio
+/.idea/caches/
+/.idea/libraries/
 /.idea/modules.xml
 /.idea/workspace.xml
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
-local.properties
+/.idea/deploymentTargetSelector.xml
+/.idea/deviceManager.xml
 
-# Gradle
-.gradle/
-**/build/
+# Android and native build output
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# OS files
+.DS_Store
+Thumbs.db
