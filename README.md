@@ -11,6 +11,7 @@ Next Version will support English too.
 - Track card variants and quantities.
 - View card details and estimated values.
 - Organize cards by set.
+- Share profiles and wishlists with friends (local only for now)
 - Supported card languages (other languages are not guaranteed to work):
   - German
   - English
