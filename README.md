@@ -26,3 +26,7 @@ Next Version will support English too.
 3. Add scanned cards to your collection.
 4. Manage quantities and card variants.
 5. Browse your collection by set and view individual card details, including estimated values.
+
+## Sources
+- Card data comes from: https://www.cardcorpus.com/
+- Recognition: https://github.com/PADDLEPADDLE/PADDLEOCR & https://developers.google.com/ml-kit/vision/text-recognition
