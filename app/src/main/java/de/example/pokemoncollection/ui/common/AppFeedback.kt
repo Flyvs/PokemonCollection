@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.common
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -72,7 +74,7 @@ fun AppSuccessOverlay(modifier: Modifier = Modifier) {
         ) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = "Erfolgreich",
+                contentDescription = "Erfolgreich".localized(),
                 tint = Color(0xFF2E7D32),
                 modifier = Modifier.padding(12.dp).size(26.dp)
             )
@@ -128,7 +130,7 @@ fun InfoIconButton(
     ) {
         Icon(
             imageVector = Icons.Default.Info,
-            contentDescription = "Informationen zu $title",
+            contentDescription = "Informationen zu $title".localized(),
             modifier = Modifier.size(19.dp),
             tint = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -141,7 +143,7 @@ fun InfoIconButton(
             text = { Text(description) },
             confirmButton = {
                 OutlinedButton(onClick = { showDialog = false }) {
-                    Text("Schließen")
+                    Text("Schließen".localized())
                 }
             }
         )

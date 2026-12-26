@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.profiles
 
+import de.example.pokemoncollection.localized
+
 import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -72,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.SubcomposeAsyncImage
+import de.example.pokemoncollection.AppCurrencyState
 import de.example.pokemoncollection.data.local.WishlistEntryEntity
 import de.example.pokemoncollection.data.local.WishlistSummary
 import kotlinx.coroutines.launch
@@ -100,12 +103,12 @@ fun ProfilesScreen(
             FilterChip(
                 selected = selectedSection == 0,
                 onClick = { selectedSection = 0 },
-                label = { Text("Profile") }
+                label = { Text("Profile".localized()) }
             )
             FilterChip(
                 selected = selectedSection == 1,
                 onClick = { selectedSection = 1 },
-                label = { Text("Wunschlisten") }
+                label = { Text("Wunschlisten".localized()) }
             )
         }
 
@@ -203,7 +206,7 @@ private fun WishlistsContent(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Wunschlisten",
+                text = "Wunschlisten".localized(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -213,7 +216,7 @@ private fun WishlistsContent(
             } else if (uiState.wishlists.isEmpty()) {
                 Card(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = "Noch keine Wunschlisten vorhanden.",
+                        text = "Noch keine Wunschlisten vorhanden.".localized(),
                         modifier = Modifier.padding(16.dp),
                         fontWeight = FontWeight.SemiBold
                     )
@@ -236,12 +239,12 @@ private fun WishlistsContent(
             ) {
                 Icon(Icons.Default.Add, contentDescription = null)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Neue Wunschliste")
+                Text("Neue Wunschliste".localized())
             }
 
             uiState.message?.takeIf { uiState.messageIsError }?.let { message ->
                 Text(
-                    text = message,
+                    text = message.localized(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -250,7 +253,7 @@ private fun WishlistsContent(
             HorizontalDivider()
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "Wunschliste empfangen",
+                    "Wunschliste empfangen".localized(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -259,10 +262,10 @@ private fun WishlistsContent(
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
                 ) {
-                    Text("Empfangen")
+                    Text("Empfangen".localized())
                 }
                 permissionMessage?.let { message ->
-                    Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    Text(message.localized(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                 }
                 NearbyTransferStatus(
                     nearbyState = nearbyState,
@@ -277,9 +280,9 @@ private fun WishlistsContent(
 
     if (showCreateDialog) {
         WishlistNameDialog(
-            title = "Neue Wunschliste",
+            title = "Neue Wunschliste".localized(),
             initialName = "",
-            confirmLabel = "Erstellen",
+            confirmLabel = "Erstellen".localized(),
             onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 wishlistsViewModel.createWishlist(name)
@@ -290,9 +293,9 @@ private fun WishlistsContent(
 
     editingWishlist?.let { wishlist ->
         WishlistNameDialog(
-            title = "Wunschliste umbenennen",
+            title = "Wunschliste umbenennen".localized(),
             initialName = wishlist.name,
-            confirmLabel = "Speichern",
+            confirmLabel = "Speichern".localized(),
             onDismiss = { editingWishlist = null },
             onConfirm = { name ->
                 wishlistsViewModel.renameWishlist(wishlist.wishlistId, name)
@@ -304,9 +307,9 @@ private fun WishlistsContent(
     deletingWishlist?.let { wishlist ->
         AlertDialog(
             onDismissRequest = { deletingWishlist = null },
-            title = { Text("Wunschliste löschen?") },
+            title = { Text("Wunschliste löschen?".localized()) },
             text = {
-                Text("Die Wunschliste '${wishlist.name}' und alle darin gespeicherten Karteneinträge werden endgültig gelöscht.")
+                Text("Die Wunschliste '${wishlist.name}' und alle darin gespeicherten Karteneinträge werden endgültig gelöscht.".localized())
             },
             confirmButton = {
                 OutlinedButton(
@@ -315,11 +318,11 @@ private fun WishlistsContent(
                         deletingWishlist = null
                     }
                 ) {
-                    Text("Löschen", color = MaterialTheme.colorScheme.error)
+                    Text("Löschen".localized(), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
-                OutlinedButton(onClick = { deletingWishlist = null }) { Text("Abbrechen") }
+                OutlinedButton(onClick = { deletingWishlist = null }) { Text("Abbrechen".localized()) }
             }
         )
     }
@@ -344,7 +347,7 @@ private fun WishlistOverviewCard(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(wishlist.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(
-                    "${wishlist.totalCardCount} Karten · ${wishlist.uniqueCardCount} Varianten",
+                    "${wishlist.totalCardCount} Karten · ${wishlist.uniqueCardCount} Varianten".localized(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -358,25 +361,25 @@ private fun WishlistOverviewCard(
                 OutlinedIconButton(onClick = onView, modifier = Modifier.weight(1f)) {
                     Icon(
                         Icons.Default.Visibility,
-                        contentDescription = "Wunschliste ansehen"
+                        contentDescription = "Wunschliste ansehen".localized()
                     )
                 }
                 OutlinedIconButton(onClick = onSend, modifier = Modifier.weight(1f)) {
                     Icon(
                         Icons.Default.Send,
-                        contentDescription = "Wunschliste senden"
+                        contentDescription = "Wunschliste senden".localized()
                     )
                 }
                 OutlinedIconButton(onClick = onRename, modifier = Modifier.weight(1f)) {
                     Icon(
                         Icons.Default.Edit,
-                        contentDescription = "Wunschliste umbenennen"
+                        contentDescription = "Wunschliste umbenennen".localized()
                     )
                 }
                 OutlinedIconButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
                     Icon(
                         Icons.Default.Delete,
-                        contentDescription = "Wunschliste löschen",
+                        contentDescription = "Wunschliste löschen".localized(),
                         tint = MaterialTheme.colorScheme.error
                     )
                 }
@@ -454,7 +457,7 @@ private fun WishlistDetailContent(
                     key = key,
                     catalog = firstEntry.catalog,
                     setId = firstEntry.setId,
-                    setName = firstEntry.setName.ifBlank { "Unbekanntes Set" },
+                    setName = firstEntry.setName.ifBlank { "Unbekanntes Set".localized() },
                     logoUrl = displayData.setAssets[key]?.logoUrl,
                     symbolUrl = displayData.setAssets[key]?.symbolUrl,
                     releaseYear = displayData.setAssets[key]?.releaseYear,
@@ -487,7 +490,7 @@ private fun WishlistDetailContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedIconButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Zurück zu den Wunschlisten")
+                Icon(Icons.Default.ArrowBack, contentDescription = "Zurück zu den Wunschlisten".localized())
             }
             Text(
                 text = wishlist.name,
@@ -501,7 +504,7 @@ private fun WishlistDetailContent(
                 onClick = { coroutineScope.launch { listState.scrollToItem(0) } },
                 enabled = listState.canScrollBackward
             ) {
-                Icon(Icons.Default.ArrowUpward, contentDescription = "Ganz nach oben springen")
+                Icon(Icons.Default.ArrowUpward, contentDescription = "Ganz nach oben springen".localized())
             }
             OutlinedIconButton(
                 onClick = {
@@ -512,7 +515,7 @@ private fun WishlistDetailContent(
                 },
                 enabled = listState.canScrollForward
             ) {
-                Icon(Icons.Default.ArrowDownward, contentDescription = "Ganz nach unten springen")
+                Icon(Icons.Default.ArrowDownward, contentDescription = "Ganz nach unten springen".localized())
             }
         }
 
@@ -533,13 +536,13 @@ private fun WishlistDetailContent(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                "Geschätzte Gesamtkosten",
+                                "Geschätzte Gesamtkosten".localized(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 displayData.estimatedTotalCost?.let(::formatWishlistCurrency)
-                                    ?: if (entries.isEmpty()) "—" else "Keine Preisdaten",
+                                    ?: if (entries.isEmpty()) "—" else "Keine Preisdaten".localized(),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.Bold
                             )
@@ -547,7 +550,7 @@ private fun WishlistDetailContent(
                                 displayData.pricedEntryCount < displayData.eligibleEntryCount
                             ) {
                                 Text(
-                                    "Preis für ${displayData.pricedEntryCount} von ${displayData.eligibleEntryCount} Varianten vorhanden",
+                                    "Preis für ${displayData.pricedEntryCount} von ${displayData.eligibleEntryCount} Varianten vorhanden".localized(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -556,7 +559,7 @@ private fun WishlistDetailContent(
                             }
                             if (displayData.excludedEntryCount > 0) {
                                 Text(
-                                    "${displayData.excludedEntryCount} Varianten ausgeschlossen",
+                                    "${displayData.excludedEntryCount} Varianten ausgeschlossen".localized(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -570,7 +573,7 @@ private fun WishlistDetailContent(
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             Text(
-                                "Gewünschte Karten",
+                                "Gewünschte Karten".localized(),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -591,7 +594,7 @@ private fun WishlistDetailContent(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            "Filteroptionen",
+                            "Filteroptionen".localized(),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -610,7 +613,7 @@ private fun WishlistDetailContent(
                         onValueChange = { searchQuery = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("Karte, Set oder Nummer") }
+                        label = { Text("Karte, Set oder Nummer".localized()) }
                     )
 
                     Row(
@@ -624,7 +627,7 @@ private fun WishlistDetailContent(
                                 onClick = { languageMenuExpanded = true },
                                 label = {
                                     Text(
-                                        if (selectedLanguage.isBlank()) "Sprache: Alle" else "Sprache: $selectedLanguage",
+                                        if (selectedLanguage.isBlank()) "Sprache: Alle".localized() else "Sprache: $selectedLanguage".localized(),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -635,7 +638,7 @@ private fun WishlistDetailContent(
                                 onDismissRequest = { languageMenuExpanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Alle Sprachen") },
+                                    text = { Text("Alle Sprachen".localized()) },
                                     onClick = {
                                         selectedLanguage = ""
                                         languageMenuExpanded = false
@@ -660,7 +663,7 @@ private fun WishlistDetailContent(
                                 onClick = { variantMenuExpanded = true },
                                 label = {
                                     Text(
-                                        if (selectedVariant.isBlank()) "Variante: Alle" else selectedVariant,
+                                        if (selectedVariant.isBlank()) "Variante: Alle".localized() else selectedVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -671,7 +674,7 @@ private fun WishlistDetailContent(
                                 onDismissRequest = { variantMenuExpanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Alle Varianten") },
+                                    text = { Text("Alle Varianten".localized()) },
                                     onClick = {
                                         selectedVariant = ""
                                         variantMenuExpanded = false
@@ -694,7 +697,7 @@ private fun WishlistDetailContent(
 
             item(key = "wishlist_cards_heading") {
                 Text(
-                    "Karten (${filteredEntries.sumOf { it.quantity }})",
+                    "Karten (${filteredEntries.sumOf { it.quantity }})".localized(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -707,7 +710,7 @@ private fun WishlistDetailContent(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            if (entries.isEmpty()) "Noch keine Karten." else "Keine Karten gefunden.",
+                            if (entries.isEmpty()) "Noch keine Karten.".localized() else "Keine Karten gefunden.".localized(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -716,10 +719,10 @@ private fun WishlistDetailContent(
                 filteredSetGroups.forEach { group ->
                     val isExpanded = group.key in expandedSetKeys
                     val groupSubtitle = buildString {
-                        append("${group.uniqueCardCount} Karten")
-                        append(" · ${group.releaseYear?.toString() ?: "Jahr unbekannt"}")
+                        append("${group.uniqueCardCount} Karten".localized())
+                        append(" · ${group.releaseYear?.toString() ?: "Jahr unbekannt".localized()}")
                         if (group.entries.size > group.uniqueCardCount) {
-                            append(" · ${group.entries.size} Varianten")
+                            append(" · ${group.entries.size} Varianten".localized())
                         }
                     }
                     val groupPriceText = when {
@@ -732,9 +735,9 @@ private fun WishlistDetailContent(
                             if (group.excludedEntryCount > 0) {
                                 append(" · ${group.excludedEntryCount} ausgeschlossen")
                             }
-                        }
-                        group.excludedEntryCount == group.entries.size -> "Alle Karten ausgeschlossen"
-                        else -> "Keine Preisdaten"
+                        }.localized()
+                        group.excludedEntryCount == group.entries.size -> "Alle Karten ausgeschlossen".localized()
+                        else -> "Keine Preisdaten".localized()
                     }
 
                     item(
@@ -806,7 +809,7 @@ private data class WishlistSetGroup(
 )
 
 private fun formatWishlistCurrency(value: Double): String =
-    NumberFormat.getCurrencyInstance(Locale.GERMANY).format(value)
+    AppCurrencyState.format(value)
 
 private fun compareWishlistEntriesByNumber(
     first: WishlistEntryEntity,
@@ -880,7 +883,7 @@ private fun WishlistSetHeader(
             if (!logoUrl.isNullOrBlank()) {
                 SubcomposeAsyncImage(
                     model = logoUrl,
-                    contentDescription = "Logo von $setName",
+                    contentDescription = "Logo von $setName".localized(),
                     modifier = Modifier.size(width = 72.dp, height = 44.dp),
                     contentScale = ContentScale.Fit,
                     loading = {
@@ -913,7 +916,7 @@ private fun WishlistSetHeader(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = priceText,
+                    text = priceText.localized(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
@@ -924,7 +927,7 @@ private fun WishlistSetHeader(
             if (!symbolUrl.isNullOrBlank()) {
                 SubcomposeAsyncImage(
                     model = symbolUrl,
-                    contentDescription = "Symbol von $setName",
+                    contentDescription = "Symbol von $setName".localized(),
                     modifier = Modifier.size(30.dp),
                     contentScale = ContentScale.Fit,
                     loading = { WishlistSetImagePlaceholder("…", Modifier.size(30.dp)) },
@@ -934,7 +937,7 @@ private fun WishlistSetHeader(
 
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Set einklappen" else "Set ausklappen",
+                contentDescription = if (expanded) "Set einklappen".localized() else "Set ausklappen".localized(),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -953,7 +956,7 @@ private fun WishlistSetImagePlaceholder(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = label,
+            text = label.localized(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
@@ -968,7 +971,7 @@ private fun wishlistVariantFilterLabel(entry: WishlistEntryEntity): String =
         entry.finish?.takeIf { it.isNotBlank() },
         entry.edition?.let { "Edition: $it" },
         entry.stamp?.let { "Stempel: $it" }
-    ).distinct().joinToString(" · ")
+    ).distinct().joinToString(" · ").localized()
 
 @Composable
 private fun WishlistEntryRow(
@@ -996,7 +999,7 @@ private fun WishlistEntryRow(
                     modifier = Modifier.fillMaxWidth().aspectRatio(0.72f)
                         .clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center
-                ) { Text("Kein Bild", style = MaterialTheme.typography.labelSmall) }
+                ) { Text("Kein Bild".localized(), style = MaterialTheme.typography.labelSmall) }
             }
             Text(
                 entry.cardName,
@@ -1025,7 +1028,7 @@ private fun WishlistEntryRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "Menge: ${entry.quantity}",
+                text = "Menge: ${entry.quantity}".localized(),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1046,10 +1049,10 @@ private fun NearbyTransferStatus(
     nearbyState.statusMessage
         ?.takeUnless { it.contains("importiert.") || it.contains("erfolgreich gesendet.") || it == "Übertragung beendet." }
         ?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium)
+            Text(it.localized(), style = MaterialTheme.typography.bodyMedium)
         }
     nearbyState.errorMessage?.let {
-        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        Text(it.localized(), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
     }
     if (nearbyState.pendingEndpointId != null) {
         Card(
@@ -1057,12 +1060,12 @@ private fun NearbyTransferStatus(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
         ) {
             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Verbindung mit ${nearbyState.connectedDeviceName ?: "anderem Gerät"}", fontWeight = FontWeight.SemiBold)
-                Text("Code auf beiden Geräten vergleichen:")
+                Text("Verbindung mit ${nearbyState.connectedDeviceName ?: "anderem Gerät"}".localized(), fontWeight = FontWeight.SemiBold)
+                Text("Code auf beiden Geräten vergleichen:".localized())
                 Text(nearbyState.authenticationDigits ?: "------", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppButton(onClick = onAccept, modifier = Modifier.weight(1f)) { Text("Code stimmt") }
-                    OutlinedButton(onClick = onReject, modifier = Modifier.weight(1f)) { Text("Ablehnen") }
+                    AppButton(onClick = onAccept, modifier = Modifier.weight(1f)) { Text("Code stimmt".localized()) }
+                    OutlinedButton(onClick = onReject, modifier = Modifier.weight(1f)) { Text("Ablehnen".localized()) }
                 }
             }
         }
@@ -1072,7 +1075,7 @@ private fun NearbyTransferStatus(
         Text("$percent%", style = MaterialTheme.typography.labelSmall)
     }
     if (nearbyState.discoveredDevices.isNotEmpty()) {
-        Text("Gefundene Geräte", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text("Gefundene Geräte".localized(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
         nearbyState.discoveredDevices.forEach { device ->
             Card(
                 modifier = Modifier
@@ -1081,7 +1084,7 @@ private fun NearbyTransferStatus(
             ) {
                 Row(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(device.name, modifier = Modifier.weight(1f), fontWeight = FontWeight.Medium)
-                    Text("Verbinden ›", color = MaterialTheme.colorScheme.primary)
+                    Text("Verbinden ›".localized(), color = MaterialTheme.colorScheme.primary)
                 }
             }
         }
@@ -1089,7 +1092,7 @@ private fun NearbyTransferStatus(
     if (nearbyState.isActive || nearbyState.isConnecting || nearbyState.isTransferring) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             OutlinedButton(onClick = onStop) {
-                Text("Übertragung beenden")
+                Text("Übertragung beenden".localized())
             }
         }
     }
@@ -1112,13 +1115,13 @@ private fun WishlistNameDialog(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                label = { Text("Name der Wunschliste") }
+                label = { Text("Name der Wunschliste".localized()) }
             )
         },
         confirmButton = {
             OutlinedButton(onClick = { onConfirm(name) }, enabled = name.isNotBlank()) { Text(confirmLabel) }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Abbrechen") } }
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Abbrechen".localized()) } }
     )
 }
 

@@ -1,5 +1,8 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+import de.example.pokemoncollection.localizedDisplayName
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -79,7 +82,7 @@ fun ScannerQueueDetailScreen(
     }
 
     CardDetailPage(
-        title = entry.cardName,
+        title = localizedDisplayName(entry.cardName, entry.englishName),
         onBack = onBack,
         listState = listState
     ) {
@@ -116,7 +119,7 @@ fun ScannerQueueDetailScreen(
 
         this.item {
             CardDetailSectionCard(
-                title = "Warteschlange",
+                title = "Warteschlange".localized(),
                 contentPadding = 16.dp
             ) {
                 Row(
@@ -131,7 +134,7 @@ fun ScannerQueueDetailScreen(
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 12.dp)
                     ) {
                         Text(
-                            text = "Hinzufügen",
+                            text = "Hinzufügen".localized(),
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelLarge
                         )
@@ -147,7 +150,7 @@ fun ScannerQueueDetailScreen(
                         ) {
                             QuantityStepButton(
                                 icon = Icons.Default.Remove,
-                                contentDescription = "Hinzuzufügende Menge verringern",
+                                contentDescription = "Hinzuzufügende Menge verringern".localized(),
                                 enabled = enabled && quantityToAdd > 1
                             ) { step ->
                                 quantityToAdd = (quantityToAdd - step).coerceAtLeast(1)
@@ -159,7 +162,7 @@ fun ScannerQueueDetailScreen(
                             )
                             QuantityStepButton(
                                 icon = Icons.Default.Add,
-                                contentDescription = "Hinzuzufügende Menge erhöhen",
+                                contentDescription = "Hinzuzufügende Menge erhöhen".localized(),
                                 enabled = enabled && quantityToAdd < maxAddQuantity
                             ) { step ->
                                 quantityToAdd = (quantityToAdd + step)
@@ -171,9 +174,9 @@ fun ScannerQueueDetailScreen(
 
                 Text(
                     text = when {
-                        maxAddQuantity <= 0 -> "Warteschlange voll."
-                        maxAddQuantity == 1 -> "Noch 1 Platz frei."
-                        else -> "Noch $maxAddQuantity Plätze frei."
+                        maxAddQuantity <= 0 -> "Warteschlange voll.".localized()
+                        maxAddQuantity == 1 -> "Noch 1 Platz frei.".localized()
+                        else -> "Noch $maxAddQuantity Plätze frei.".localized()
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -186,35 +189,32 @@ fun ScannerQueueDetailScreen(
                 contentKey = item.queueId,
                 rows = buildList {
                     add("Set" to entry.setName)
-                    add("Kartensprache" to entry.language)
+                    add("Kartensprache".localized() to entry.language.localized())
                     add(
-                        "Preisquelle" to when {
-                            isPriceLoading -> "Wird geladen …"
+                        "Preisquelle".localized() to when {
+                            isPriceLoading -> "Wird geladen …".localized()
                             currentPrice != null -> {
                                 cardPriceSourceLanguage(currentPrice.sourceCatalog)
-                                    ?.let { "$it (Cardmarket)" }
-                                    ?: "Unbekannt (Cardmarket)"
+                                    ?.let { "$it (Cardmarket)".localized() }
+                                    ?: "Unbekannt (Cardmarket)".localized()
                             }
-                            else -> "Nicht verfügbar"
+                            else -> "Nicht verfügbar".localized()
                         }
                     )
-                    entry.englishName
-                        ?.takeIf { it.isNotBlank() && !it.equals(entry.cardName, ignoreCase = true) }
-                        ?.let { add("Englischer Name" to it) }
-                    add("Kartennummer" to (entry.cardNumber ?: "Unbekannt"))
-                    add("Seltenheit" to (entry.rarity ?: "Unbekannt"))
+                    add("Kartennummer".localized() to (entry.cardNumber ?: "Unbekannt".localized()))
+                    add("Seltenheit".localized() to (entry.rarity ?: "Unbekannt".localized()))
                     add(
-                        "In der Warteschlange" to if (queuedQuantity == 1) {
-                            "1 Exemplar"
+                        "In der Warteschlange".localized() to if (queuedQuantity == 1) {
+                            "1 Exemplar".localized()
                         } else {
-                            "$queuedQuantity Exemplare"
+                            "$queuedQuantity Exemplare".localized()
                         }
                     )
                     add(
-                        "In deiner Sammlung" to if (collectionQuantity == 1) {
-                            "1 Exemplar"
+                        "In deiner Sammlung".localized() to if (collectionQuantity == 1) {
+                            "1 Exemplar".localized()
                         } else {
-                            "$collectionQuantity Exemplare"
+                            "$collectionQuantity Exemplare".localized()
                         }
                     )
                 }
@@ -234,7 +234,7 @@ fun ScannerQueueDetailScreen(
                 details = listOfNotNull(
                     variant.finish?.let(::formatScannerVariant),
                     variant.edition?.let { "Edition: ${formatScannerVariant(it)}" },
-                    variant.stamp?.let { "Stempel: ${formatScannerVariant(it)}" }
+                    variant.stamp?.let { "Stempel: ${formatScannerVariant(it)}".localized() }
                 ),
                 selected = variant.id == entry.variantId,
                 enabled = enabled,

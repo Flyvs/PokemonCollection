@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.carddetail
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -63,6 +65,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import de.example.pokemoncollection.AppCurrency
+import de.example.pokemoncollection.AppCurrencyState
 import de.example.pokemoncollection.data.model.CardCorpusCatalog
 import de.example.pokemoncollection.data.price.CardPriceEntity
 import kotlinx.coroutines.withTimeoutOrNull
@@ -96,7 +100,7 @@ fun CardDetailPage(
             OutlinedIconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Zurück"
+                    contentDescription = "Zurück".localized()
                 )
             }
 
@@ -272,19 +276,19 @@ fun CardDetailInfoCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = title,
+                    text = title.localized(),
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.weight(1f)
                 )
                 Icon(
                     imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (expanded) "Details einklappen" else "Details ausklappen"
+                    contentDescription = if (expanded) "Details einklappen".localized() else "Details ausklappen".localized()
                 )
             }
 
             if (expanded) {
                 rows.forEach { (label, value) ->
-                    CardDetailInfoRow(label = label, value = value)
+                    CardDetailInfoRow(label = label.localized(), value = value)
                 }
             }
         }
@@ -328,8 +332,8 @@ fun CardDetailPriceSection(
     onDismissApiPriceNotice: () -> Unit = {}
 ) {
     var showManualPriceDialog by rememberSaveable { mutableStateOf(false) }
-    var manualPriceInput by rememberSaveable(manualPrice) {
-        mutableStateOf(manualPrice?.toString()?.replace('.', ',').orEmpty())
+    var manualPriceInput by rememberSaveable(manualPrice, AppCurrencyState.current, AppCurrencyState.usdPerEur) {
+        mutableStateOf(manualPrice?.let(AppCurrencyState::formatInput).orEmpty())
     }
     var manualPriceError by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -346,7 +350,7 @@ fun CardDetailPriceSection(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Kartenpreis",
+                text = "Kartenpreis".localized(),
                 style = MaterialTheme.typography.titleMedium
             )
 
@@ -365,7 +369,7 @@ fun CardDetailPriceSection(
                                 maxLines = 1
                             )
                             Text(
-                                text = "Manuell · gültig für die Bewertung",
+                                text = "Manuell · gültig für die Bewertung".localized(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -376,20 +380,20 @@ fun CardDetailPriceSection(
                             horizontalAlignment = Alignment.End
                         ) {
                             Text(
-                                text = "Original-Preis",
+                                text = "Original-Preis".localized(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 text = currentPrice?.let { formatCardDetailPrice(it.price) }
-                                    ?: "Nicht verfügbar",
+                                    ?: "Nicht verfügbar".localized(),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1
                             )
                             currentPrice?.let { apiPrice ->
                                 Text(
-                                    text = "Preisstand: ${apiPrice.priceDay}",
+                                    text = "Preisstand: ${apiPrice.priceDay}".localized(),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 2,
@@ -407,7 +411,7 @@ fun CardDetailPriceSection(
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = "Preisstand: ${currentPrice.priceDay}",
+                        text = "Preisstand: ${currentPrice.priceDay}".localized(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -422,13 +426,13 @@ fun CardDetailPriceSection(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp
                         )
-                        Text("Preis wird geladen …")
+                        Text("Preis wird geladen …".localized())
                     }
                 }
 
                 else -> {
                     Text(
-                        text = "Keine Preisdaten für diese Variante.",
+                        text = "Keine Preisdaten für diese Variante.".localized(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -440,16 +444,16 @@ fun CardDetailPriceSection(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(onClick = {
-                    manualPriceInput = manualPrice?.toString()?.replace('.', ',').orEmpty()
+                    manualPriceInput = manualPrice?.let(AppCurrencyState::formatInput).orEmpty()
                     manualPriceError = null
                     showManualPriceDialog = true
                 }) {
-                    Text(if (manualPrice == null) "Manuellen Preis festlegen" else "Manuellen Preis ändern")
+                    Text(if (manualPrice == null) "Manuellen Preis festlegen".localized() else "Manuellen Preis ändern".localized())
                 }
 
                 if (manualPrice != null) {
                     OutlinedButton(onClick = { onManualPriceChanged(null) }) {
-                        Text("Entfernen")
+                        Text("Entfernen".localized())
                     }
                 }
             }
@@ -461,7 +465,7 @@ fun CardDetailPriceSection(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "In Preisübersicht einbeziehen",
+                        text = "In Preisübersicht einbeziehen".localized(),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -478,10 +482,10 @@ fun CardDetailPriceSection(
             onDismissRequest = { showManualPriceDialog = false },
             title = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Manuellen Preis festlegen", modifier = Modifier.weight(1f))
+                    Text("Manuellen Preis festlegen".localized(), modifier = Modifier.weight(1f))
                     InfoIconButton(
-                        title = "Manueller Preis",
-                        description = "Der manuelle Preis ersetzt den Original-Preis für die Sammlungsbewertung, bis du ihn entfernst."
+                        title = "Manueller Preis".localized(),
+                        description = "Der manuelle Preis ersetzt den Original-Preis für die Sammlungsbewertung, bis du ihn entfernst.".localized()
                     )
                 }
             },
@@ -493,15 +497,23 @@ fun CardDetailPriceSection(
                             manualPriceInput = value.filter { it.isDigit() || it == ',' || it == '.' }
                             manualPriceError = null
                         },
-                        label = { Text("Preis in Euro") },
-                        suffix = { Text("€") },
+                        label = {
+                            Text(
+                                if (AppCurrencyState.current == AppCurrency.USD) {
+                                    "Preis in US-Dollar".localized()
+                                } else {
+                                    "Preis in Euro".localized()
+                                }
+                            )
+                        },
+                        suffix = { Text(if (AppCurrencyState.current == AppCurrency.USD) "$" else "€") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         isError = manualPriceError != null
                     )
                     manualPriceError?.let { error ->
                         Text(
-                            text = error,
+                            text = error.localized(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -513,19 +525,20 @@ fun CardDetailPriceSection(
                     val parsed = manualPriceInput.trim()
                         .replace(',', '.')
                         .toDoubleOrNull()
-                    if (parsed == null || !parsed.isFinite() || parsed < 0.0) {
-                        manualPriceError = "Gib einen gültigen Preis ab 0,00 € ein."
+                    val priceInEur = parsed?.let(AppCurrencyState::toEur)
+                    if (parsed == null || !parsed.isFinite() || parsed < 0.0 || priceInEur == null || !priceInEur.isFinite()) {
+                        manualPriceError = "Gib einen gültigen Preis ein.".localized()
                     } else {
-                        onManualPriceChanged(parsed)
+                        onManualPriceChanged(priceInEur)
                         showManualPriceDialog = false
                     }
                 }) {
-                    Text("Speichern")
+                    Text("Speichern".localized())
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { showManualPriceDialog = false }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -534,18 +547,18 @@ fun CardDetailPriceSection(
     if (showApiPriceAvailableNotice && manualPrice != null && !isLoading) {
         AlertDialog(
             onDismissRequest = onDismissApiPriceNotice,
-            title = { Text("Neuer Original-Preis verfügbar") },
+            title = { Text("Neuer Original-Preis verfügbar".localized()) },
             text = {
                 Text(
-                    currentPrice?.let {
+                    (currentPrice?.let {
                         "Für diese Karte wurde erstmals ein Cardmarket-Preis gefunden: " +
                                 formatCardDetailPrice(it.price) + "."
-                    } ?: "Für diese Karte wurde erstmals ein Cardmarket-Preis gefunden."
+                    } ?: "Für diese Karte wurde erstmals ein Cardmarket-Preis gefunden.").localized()
                 )
             },
             confirmButton = {
                 OutlinedButton(onClick = onDismissApiPriceNotice) {
-                    Text("OK")
+                    Text("OK".localized())
                 }
             }
         )
@@ -555,7 +568,7 @@ fun CardDetailPriceSection(
 @Composable
 fun CardDetailVariantsHeading(count: Int) {
     Text(
-        text = "Druckvarianten ($count)",
+        text = "Druckvarianten ($count)".localized(),
         style = MaterialTheme.typography.titleMedium
     )
 }
@@ -615,7 +628,7 @@ fun CardDetailVariantRow(
 
             if (selected) {
                 Text(
-                    text = selectedLabel,
+                    text = selectedLabel.localized(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -657,7 +670,7 @@ fun CardDetailAssetImage(
             loading = {
                 CardDetailImagePlaceholder(
                     modifier = Modifier.fillMaxSize(),
-                    label = "…"
+                    label = "…".localized()
                 )
             },
             error = {
@@ -683,19 +696,18 @@ fun CardDetailImagePlaceholder(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = label,
+            text = label.localized(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-private fun formatCardDetailPrice(value: Double): String =
-    NumberFormat.getCurrencyInstance(Locale.GERMANY).format(value)
+private fun formatCardDetailPrice(value: Double): String = AppCurrencyState.format(value)
 
 fun cardPriceSourceLanguage(sourceCatalog: String): String? {
     if (sourceCatalog.isBlank()) return null
-    return when (sourceCatalog.lowercase(Locale.ROOT)) {
+    val languageName = when (sourceCatalog.lowercase(Locale.ROOT)) {
         "de", "german", "deutsch" -> "Deutsch"
         "en", "english", "englisch" -> "Englisch"
         "ja", "ja-hrkt", "japanese", "japanisch" -> "Japanisch"
@@ -711,10 +723,11 @@ fun cardPriceSourceLanguage(sourceCatalog: String): String? {
         "pl", "polish", "polnisch" -> "Polnisch"
         "id", "indonesian", "indonesisch" -> "Indonesisch"
         "th", "thai", "thailändisch" -> "Thailändisch"
-        else -> CardCorpusCatalog.entries.firstOrNull { catalog ->
+        else -> CardCorpusCatalog.values().firstOrNull { catalog ->
             catalog.id.equals(sourceCatalog, ignoreCase = true)
         }?.displayName ?: sourceCatalog.replace('-', ' ')
             .split(' ')
             .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
     }
+    return languageName.localized()
 }

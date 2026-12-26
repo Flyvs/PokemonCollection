@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -59,7 +61,7 @@ fun ZoomablePhotoPreview(
     ) {
         AsyncImage(
             model = photoFile,
-            contentDescription = "Aufgenommene Pokémon-Karte. Antippen zum Vergrößern.",
+            contentDescription = "Aufgenommene Pokémon-Karte. Antippen zum Vergrößern.".localized(),
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Fit
         )
@@ -72,7 +74,7 @@ fun ZoomablePhotoPreview(
             shape = RoundedCornerShape(8.dp)
         ) {
             Text(
-                text = "Vergrößern",
+                text = "Vergrößern".localized(),
                 color = Color.White,
                 modifier = Modifier.padding(
                     horizontal = 10.dp,
@@ -201,7 +203,7 @@ private fun ZoomablePhotoDialog(
             // Das Bild wird skaliert und innerhalb des Dialogs verschoben.
             AsyncImage(
                 model = photoFile,
-                contentDescription = "Vergrößerte Pokémon-Karte",
+                contentDescription = "Vergrößerte Pokémon-Karte".localized(),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -222,7 +224,7 @@ private fun ZoomablePhotoDialog(
                 shape = RoundedCornerShape(10.dp)
             ) {
                 Text(
-                    text = "Mit zwei Fingern zoomen · Mit einem Finger verschieben",
+                    text = "Mit zwei Fingern zoomen · Mit einem Finger verschieben".localized(),
                     color = Color.White,
                     modifier = Modifier.padding(12.dp)
                 )
@@ -248,7 +250,7 @@ private fun ZoomablePhotoDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     ZoomControlButton(
-                        text = "−",
+                        text = "−".localized(),
                         enabled = scale > MIN_ZOOM,
                         onClick = {
                             changeZoom(1f / ZOOM_STEP)
@@ -261,7 +263,7 @@ private fun ZoomablePhotoDialog(
                     )
 
                     ZoomControlButton(
-                        text = "+",
+                        text = "+".localized(),
                         enabled = scale < MAX_ZOOM,
                         onClick = {
                             changeZoom(ZOOM_STEP)
@@ -269,14 +271,14 @@ private fun ZoomablePhotoDialog(
                     )
 
                     ZoomControlButton(
-                        text = "Zurücksetzen",
+                        text = "Zurücksetzen".localized(),
                         enabled = scale != MIN_ZOOM ||
                                 offset != Offset.Zero,
                         onClick = ::resetZoom
                     )
 
                     ZoomControlButton(
-                        text = "Schließen",
+                        text = "Schließen".localized(),
                         enabled = true,
                         onClick = onDismiss
                     )

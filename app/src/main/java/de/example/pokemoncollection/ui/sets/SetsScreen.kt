@@ -1,5 +1,8 @@
 package de.example.pokemoncollection.ui.sets
 
+import de.example.pokemoncollection.localized
+import de.example.pokemoncollection.localizedDisplayName
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -1359,7 +1362,7 @@ fun SetsScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Kartenkatalog",
+                            text = "Kartenkatalog".localized(),
                             modifier = Modifier.weight(1f),
                             style = MaterialTheme.typography.headlineMedium
                         )
@@ -1382,7 +1385,7 @@ fun SetsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Ganz nach oben springen"
+                                contentDescription = "Ganz nach oben springen".localized()
                             )
                         }
 
@@ -1413,7 +1416,7 @@ fun SetsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.ArrowDownward,
-                                contentDescription = "Ganz nach unten springen"
+                                contentDescription = "Ganz nach unten springen".localized()
                             )
                         }
                     }
@@ -1594,13 +1597,13 @@ private fun SetsListContent(
             FilterChip(
                 selected = browseMode == CatalogBrowseMode.SETS,
                 onClick = { onBrowseModeSelected(CatalogBrowseMode.SETS) },
-                label = { Text("Sets") }
+                label = { Text("Sets".localized()) }
             )
 
             FilterChip(
                 selected = browseMode == CatalogBrowseMode.POKEMON,
                 onClick = { onBrowseModeSelected(CatalogBrowseMode.POKEMON) },
-                label = { Text("Pokémon") }
+                label = { Text("Pokémon".localized()) }
             )
 
             TrainerCardCategory.values()
@@ -1613,7 +1616,7 @@ private fun SetsListContent(
                             onBrowseModeSelected(CatalogBrowseMode.TRAINER)
                             onTrainerCategorySelected(category)
                         },
-                        label = { Text(category.label) }
+                        label = { Text(category.label.localized()) }
                     )
                 }
         }
@@ -1633,7 +1636,7 @@ private fun SetsListContent(
 
                 item(key = "sets-heading") {
                     Text(
-                        text = "Pokémon-Sets",
+                        text = "Pokémon-Sets".localized(),
                         style = MaterialTheme.typography.titleLarge
                     )
                 }
@@ -1641,7 +1644,7 @@ private fun SetsListContent(
                 item(key = "sets-language") {
                     Box {
                         AppButton(onClick = { onLanguageMenuExpandedChange(true) }) {
-                            Text(uiState.selectedLanguage.displayName)
+                            Text(uiState.selectedLanguage.displayName.localized())
                         }
 
                         DropdownMenu(
@@ -1650,7 +1653,7 @@ private fun SetsListContent(
                         ) {
                             CardCorpusCatalog.entries.forEach { language ->
                                 DropdownMenuItem(
-                                    text = { Text(language.displayName) },
+                                    text = { Text(language.displayName.localized()) },
                                     onClick = {
                                         onLanguageMenuExpandedChange(false)
                                         onLanguageSelected(language)
@@ -1667,11 +1670,11 @@ private fun SetsListContent(
                         onValueChange = onSearchQueryChange,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("Set suchen (Name, ID, Code)") },
+                        placeholder = { Text("Set suchen (Name, ID, Code)".localized()) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
-                                contentDescription = "Sets suchen"
+                                contentDescription = "Sets suchen".localized()
                             )
                         },
                         trailingIcon = {
@@ -1679,7 +1682,7 @@ private fun SetsListContent(
                                 OutlinedIconButton(onClick = { onSearchQueryChange("") }) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
-                                        contentDescription = "Suche löschen"
+                                        contentDescription = "Suche löschen".localized()
                                     )
                                 }
                             }
@@ -1697,14 +1700,14 @@ private fun SetsListContent(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ErrorContent(uiState.errorMessage)
                                 AppButton(onClick = { onLanguageSelected(uiState.selectedLanguage) }) {
-                                    Text("Erneut versuchen")
+                                    Text("Erneut versuchen".localized())
                                 }
                             }
                         }
                     }
 
                     uiState.sets.isEmpty() -> {
-                        item(key = "sets-empty") { Text("Keine Sets gefunden.") }
+                        item(key = "sets-empty") { Text("Keine Sets gefunden.".localized()) }
                     }
 
                     else -> {
@@ -1717,7 +1720,7 @@ private fun SetsListContent(
                         uiState.errorMessage?.let { error ->
                             item(key = "sets-refresh-error") {
                                 Text(
-                                    text = "Aktualisierung fehlgeschlagen: $error",
+                                    text = "Aktualisierung fehlgeschlagen: $error".localized(),
                                     color = MaterialTheme.colorScheme.error
                                 )
                             }
@@ -1725,7 +1728,7 @@ private fun SetsListContent(
 
                         item(key = "sets-count") {
                             Text(
-                                text = "${filteredSets.size} Sets gefunden",
+                                text = "${filteredSets.size} Sets gefunden".localized(),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -1733,7 +1736,7 @@ private fun SetsListContent(
                         if (filteredSets.isEmpty()) {
                             item(key = "sets-search-empty") {
                                 Text(
-                                    text = "Keine Sets für \"$searchQuery\" gefunden.",
+                                    text = "Keine Sets für \"$searchQuery\" gefunden.".localized(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1767,9 +1770,9 @@ private fun SetsListContent(
                 item(key = "pokemon-heading") {
                     Text(
                         text = if (pokemonListMode == PokemonListMode.ALL) {
-                            "Alle Pokémon"
+                            "Alle Pokémon".localized()
                         } else {
-                            "Pokémon in meinem Besitz"
+                            "Pokémon in meinem Besitz".localized()
                         },
                         style = MaterialTheme.typography.titleLarge
                     )
@@ -1783,13 +1786,13 @@ private fun SetsListContent(
                         FilterChip(
                             selected = pokemonListMode == PokemonListMode.ALL,
                             onClick = { onPokemonListModeSelected(PokemonListMode.ALL) },
-                            label = { Text("Alle Pokémon") }
+                            label = { Text("Alle Pokémon".localized()) }
                         )
 
                         FilterChip(
                             selected = pokemonListMode == PokemonListMode.OWNED,
                             onClick = { onPokemonListModeSelected(PokemonListMode.OWNED) },
-                            label = { Text("Mein Besitz (${ownedPokemonDexes.size})") }
+                            label = { Text("Mein Besitz (${ownedPokemonDexes.size})".localized()) }
                         )
                     }
                 }
@@ -1800,11 +1803,11 @@ private fun SetsListContent(
                         onValueChange = onPokemonSearchQueryChange,
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text("Name oder Pokédex-Nr.") },
+                        placeholder = { Text("Name oder Pokédex-Nr.".localized()) },
                         leadingIcon = {
                             Icon(
                                 imageVector = Icons.Default.Search,
-                                contentDescription = "Pokémon suchen"
+                                contentDescription = "Pokémon suchen".localized()
                             )
                         },
                         trailingIcon = {
@@ -1812,7 +1815,7 @@ private fun SetsListContent(
                                 OutlinedIconButton(onClick = { onPokemonSearchQueryChange("") }) {
                                     Icon(
                                         imageVector = Icons.Default.Clear,
-                                        contentDescription = "Suche löschen"
+                                        contentDescription = "Suche löschen".localized()
                                     )
                                 }
                             }
@@ -1837,7 +1840,7 @@ private fun SetsListContent(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ErrorContent(uiState.pokemonIndexError)
                                 AppButton(onClick = onRetryPokemonIndex) {
-                                    Text("Erneut versuchen")
+                                    Text("Erneut versuchen".localized())
                                 }
                             }
                         }
@@ -1861,7 +1864,7 @@ private fun SetsListContent(
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ErrorContent(ownedPokemonError)
                                 AppButton(onClick = onRetryOwnedPokemon) {
-                                    Text("Erneut versuchen")
+                                    Text("Erneut versuchen".localized())
                                 }
                             }
                         }
@@ -1871,13 +1874,13 @@ private fun SetsListContent(
                         item(key = "pokemon-empty") {
                             val message = when {
                                 pokemonListMode == PokemonListMode.OWNED && pokemonSearchQuery.isBlank() ->
-                                    "Keine Pokémon-Karten im aktuellen Profil."
+                                    "Keine Pokémon-Karten im aktuellen Profil.".localized()
                                 pokemonListMode == PokemonListMode.OWNED ->
-                                    "Kein Treffer im Besitz."
-                                else -> "Kein Treffer gefunden."
+                                    "Kein Treffer im Besitz.".localized()
+                                else -> "Kein Treffer gefunden.".localized()
                             }
                             Text(
-                                text = message,
+                                text = message.localized(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
@@ -1889,7 +1892,7 @@ private fun SetsListContent(
                         }?.let { message ->
                             item(key = "owned-pokemon-warning") {
                                 Text(
-                                    text = message,
+                                    text = message.localized(),
                                     color = MaterialTheme.colorScheme.error,
                                     style = MaterialTheme.typography.bodySmall
                                 )
@@ -1898,7 +1901,7 @@ private fun SetsListContent(
 
                         item(key = "pokemon-count") {
                             Text(
-                                text = "${filteredPokemon.size} Pokémon gefunden",
+                                text = "${filteredPokemon.size} Pokémon gefunden".localized(),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                         }
@@ -2040,7 +2043,7 @@ private fun TrainerCardsCatalogContent(
             span = { GridItemSpan(maxLineSpan) }
         ) {
             Text(
-                text = category.label,
+                text = category.label.localized(),
                 style = MaterialTheme.typography.titleLarge
             )
         }
@@ -2058,7 +2061,7 @@ private fun TrainerCardsCatalogContent(
             ) {
                 Box {
                     AppButton(onClick = { onLanguageMenuExpandedChange(true) }) {
-                        Text(uiState.selectedLanguage.displayName)
+                        Text(uiState.selectedLanguage.displayName.localized())
                     }
 
                     DropdownMenu(
@@ -2067,7 +2070,7 @@ private fun TrainerCardsCatalogContent(
                     ) {
                         CardCorpusCatalog.entries.forEach { language ->
                             DropdownMenuItem(
-                                text = { Text(language.displayName) },
+                                text = { Text(language.displayName.localized()) },
                                 onClick = {
                                     onLanguageMenuExpandedChange(false)
                                     onLanguageSelected(language)
@@ -2080,12 +2083,12 @@ private fun TrainerCardsCatalogContent(
                 FilterChip(
                     selected = listMode == PokemonListMode.ALL,
                     onClick = { onListModeSelected(PokemonListMode.ALL) },
-                    label = { Text("Alle Karten (${categoryItems.size})") }
+                    label = { Text("Alle Karten (${categoryItems.size})".localized()) }
                 )
                 FilterChip(
                     selected = listMode == PokemonListMode.OWNED,
                     onClick = { onListModeSelected(PokemonListMode.OWNED) },
-                    label = { Text("Mein Besitz (${ownedCategoryItems.size})") }
+                    label = { Text("Mein Besitz (${ownedCategoryItems.size})".localized()) }
                 )
             }
         }
@@ -2096,11 +2099,11 @@ private fun TrainerCardsCatalogContent(
                 onValueChange = onSearchQueryChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Name, Nr. oder Set-ID") },
+                placeholder = { Text("Name, Nr. oder Set-ID".localized()) },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Default.Search,
-                        contentDescription = "Trainer- und Energiekarten suchen"
+                        contentDescription = "Trainer- und Energiekarten suchen".localized()
                     )
                 },
                 trailingIcon = {
@@ -2108,7 +2111,7 @@ private fun TrainerCardsCatalogContent(
                         OutlinedIconButton(onClick = { onSearchQueryChange("") }) {
                             Icon(
                                 imageVector = Icons.Default.Clear,
-                                contentDescription = "Suche löschen"
+                                contentDescription = "Suche löschen".localized()
                             )
                         }
                     }
@@ -2119,7 +2122,7 @@ private fun TrainerCardsCatalogContent(
         uiState.pokemonCardsMessage?.let { message ->
             item(key = "trainer-message", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
-                    text = message,
+                    text = message.localized(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -2142,7 +2145,7 @@ private fun TrainerCardsCatalogContent(
                 item(key = "trainer-error", span = { GridItemSpan(maxLineSpan) }) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ErrorContent(error)
-                        AppButton(onClick = onRetry) { Text("Erneut versuchen") }
+                        AppButton(onClick = onRetry) { Text("Erneut versuchen".localized()) }
                     }
                 }
             }
@@ -2156,7 +2159,7 @@ private fun TrainerCardsCatalogContent(
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator()
                             Text(
-                                text = "Unterkategorien werden geladen …",
+                                text = "Unterkategorien werden geladen …".localized(),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -2169,7 +2172,7 @@ private fun TrainerCardsCatalogContent(
                 subtypeError?.let { message ->
                     item(key = "trainer-subtype-error", span = { GridItemSpan(maxLineSpan) }) {
                         Text(
-                            text = message,
+                            text = message.localized(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -2178,7 +2181,7 @@ private fun TrainerCardsCatalogContent(
 
                 item(key = "trainer-card-count", span = { GridItemSpan(maxLineSpan) }) {
                     Text(
-                        text = "${filteredItems.size} Karten",
+                        text = "${filteredItems.size} Karten".localized(),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
@@ -2187,9 +2190,9 @@ private fun TrainerCardsCatalogContent(
                     item(key = "trainer-empty", span = { GridItemSpan(maxLineSpan) }) {
                         Text(
                             text = when {
-                                searchQuery.isNotBlank() -> "Keine Treffer."
-                                listMode == PokemonListMode.OWNED -> "Keine Karten in deinem Besitz."
-                                else -> "Keine Karten in dieser Kategorie."
+                                searchQuery.isNotBlank() -> "Keine Treffer.".localized()
+                                listMode == PokemonListMode.OWNED -> "Keine Karten in deinem Besitz.".localized()
+                                else -> "Keine Karten in dieser Kategorie.".localized()
                             },
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -2312,12 +2315,12 @@ private fun SetDetailContent(
         OutlinedIconButton(onClick = onBack) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Zurück"
+                contentDescription = "Zurück".localized()
             )
         }
 
         Text(
-            text = uiState.selectedSet?.name ?: "Set wird geladen",
+            text = uiState.selectedSet?.name ?: "Set wird geladen".localized(),
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.weight(1f)
         )
@@ -2328,7 +2331,7 @@ private fun SetDetailContent(
         ) {
             Icon(
                 imageVector = Icons.Default.ArrowUpward,
-                contentDescription = "Eine Bildschirmseite nach oben scrollen"
+                contentDescription = "Eine Bildschirmseite nach oben scrollen".localized()
             )
         }
 
@@ -2338,7 +2341,7 @@ private fun SetDetailContent(
         ) {
             Icon(
                 imageVector = Icons.Default.ArrowDownward,
-                contentDescription = "Eine Bildschirmseite nach unten scrollen"
+                contentDescription = "Eine Bildschirmseite nach unten scrollen".localized()
             )
         }
     }
@@ -2352,7 +2355,7 @@ private fun SetDetailContent(
             ErrorContent(uiState.setDetailError)
 
             AppButton(onClick = onBack) {
-                Text("Zurück")
+                Text("Zurück".localized())
             }
         }
 
@@ -2374,16 +2377,16 @@ private fun SetDetailContent(
                         uiState.pokemonSpeciesSearchItems.isEmpty() -> {
                     ErrorContent(pokemonIndexError)
                     AppButton(onClick = onRetryPokemonIndex) {
-                        Text("Erneut versuchen")
+                        Text("Erneut versuchen".localized())
                     }
                 }
 
                 cardItems.isEmpty() -> {
                     Text(
                         if (searchQuery.isBlank()) {
-                            "Keine Karten in diesem Set."
+                            "Keine Karten in diesem Set.".localized()
                         } else {
-                            "Keine Karten für dieses Pokémon."
+                            "Keine Karten für dieses Pokémon.".localized()
                         }
                     )
                 }
@@ -2403,12 +2406,12 @@ private fun SetDetailContent(
                                     onValueChange = onSearchQueryChange,
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
-                                    placeholder = { Text("Name oder Pokédex-Nr.") },
-                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Pokémon suchen") },
+                                    placeholder = { Text("Name oder Pokédex-Nr.".localized()) },
+                                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = "Pokémon suchen".localized()) },
                                     trailingIcon = {
                                         if (searchQuery.isNotBlank()) {
                                             OutlinedIconButton(onClick = { onSearchQueryChange("") }) {
-                                                Icon(Icons.Default.Clear, contentDescription = "Suche löschen")
+                                                Icon(Icons.Default.Clear, contentDescription = "Suche löschen".localized())
                                             }
                                         }
                                     }
@@ -2419,12 +2422,12 @@ private fun SetDetailContent(
                                             modifier = Modifier.weight(1f),
                                             selected = ownershipDisplayMode == mode,
                                             onClick = { onOwnershipDisplayModeSelected(mode) },
-                                            label = { Text(mode.label, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+                                            label = { Text(mode.label.localized(), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
                                         )
                                     }
                                 }
                                 if (ownershipDisplayMode == SetOwnershipDisplayMode.COMBINED && isLoadingCombinedOwnership) {
-                                    Text("Sprachübergreifender Sammlungsbesitz wird abgeglichen …", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text("Sprachübergreifender Sammlungsbesitz wird abgeglichen …".localized(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 if (
                 set.englishName.isNotBlank() &&
@@ -2437,7 +2440,7 @@ private fun SetDetailContent(
             }
 
             Text(
-                text = "${cardItems.size} Karten",
+                text = "${cardItems.size} Karten".localized(),
                 style = MaterialTheme.typography.bodyMedium
             )
                             }
@@ -2545,16 +2548,16 @@ private fun PokemonCardsOverviewContent(
             OutlinedIconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Zurück"
+                    contentDescription = "Zurück".localized()
                 )
             }
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (isOwnedOnly) {
-                        "Karten von $speciesName"
+                        "Karten von $speciesName".localized()
                     } else {
-                        "Alle Karten von $speciesName"
+                        "Alle Karten von $speciesName".localized()
                     },
                     style = MaterialTheme.typography.titleLarge
                 )
@@ -2562,8 +2565,8 @@ private fun PokemonCardsOverviewContent(
                 if (species != null) {
                     Text(
                         text = buildString {
-                            append("Pokédex-Nr. ${species.dex} · ${cardItems.size} Karten")
-                            if (isOwnedOnly) append(" in deinem Besitz")
+                            append("Pokédex-Nr. ${species.dex} · ${cardItems.size} Karten".localized())
+                            if (isOwnedOnly) append(" in deinem Besitz".localized())
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2577,7 +2580,7 @@ private fun PokemonCardsOverviewContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowUpward,
-                    contentDescription = "Eine Bildschirmseite nach oben scrollen"
+                    contentDescription = "Eine Bildschirmseite nach oben scrollen".localized()
                 )
             }
 
@@ -2587,7 +2590,7 @@ private fun PokemonCardsOverviewContent(
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowDownward,
-                    contentDescription = "Eine Bildschirmseite nach unten scrollen"
+                    contentDescription = "Eine Bildschirmseite nach unten scrollen".localized()
                 )
             }
         }
@@ -2615,10 +2618,10 @@ private fun PokemonCardsOverviewContent(
                         when {
                             releaseYearFilterMode != PokemonReleaseYearFilterMode.ALL &&
                                     releaseYearInput.length == 4 && releaseYearInput.toIntOrNull() != null -> {
-                                "Keine Karten für dieses Jahr."
+                                "Keine Karten für dieses Jahr.".localized()
                             }
-                            isOwnedOnly -> "Keine Karten dieses Pokémon in deinem Besitz."
-                            else -> "Keine Karten für dieses Pokémon."
+                            isOwnedOnly -> "Keine Karten dieses Pokémon in deinem Besitz.".localized()
+                            else -> "Keine Karten für dieses Pokémon.".localized()
                         }
                     )
                 }
@@ -2646,14 +2649,14 @@ private fun PokemonCardsOverviewContent(
                 FilterChip(
                     selected = selectedGroup == PokemonLanguageGroup.ALL,
                     onClick = { onLanguageGroupSelected(PokemonLanguageGroup.ALL.key) },
-                    label = { Text("Alle (${cardItems.size})") }
+                    label = { Text("Alle (${cardItems.size})".localized()) }
                 )
                 FilterChip(
                     selected = selectedGroup == PokemonLanguageGroup.LATIN,
                     onClick = { onLanguageGroupSelected(PokemonLanguageGroup.LATIN.key) },
                     enabled = (groupCounts[PokemonLanguageGroup.LATIN] ?: 0) > 0,
                     label = {
-                        Text("Lateinisch (${groupCounts[PokemonLanguageGroup.LATIN] ?: 0})")
+                        Text("Lateinisch (${groupCounts[PokemonLanguageGroup.LATIN] ?: 0})".localized())
                     }
                 )
                 FilterChip(
@@ -2661,14 +2664,14 @@ private fun PokemonCardsOverviewContent(
                     onClick = { onLanguageGroupSelected(PokemonLanguageGroup.EAST_ASIAN.key) },
                     enabled = (groupCounts[PokemonLanguageGroup.EAST_ASIAN] ?: 0) > 0,
                     label = {
-                        Text("Ostasiatisch (${groupCounts[PokemonLanguageGroup.EAST_ASIAN] ?: 0})")
+                        Text("Ostasiatisch (${groupCounts[PokemonLanguageGroup.EAST_ASIAN] ?: 0})".localized())
                     }
                 )
                 FilterChip(
                     selected = selectedGroup == PokemonLanguageGroup.OTHER,
                     onClick = { onLanguageGroupSelected(PokemonLanguageGroup.OTHER.key) },
                     enabled = (groupCounts[PokemonLanguageGroup.OTHER] ?: 0) > 0,
-                    label = { Text("Weitere (${groupCounts[PokemonLanguageGroup.OTHER] ?: 0})") }
+                    label = { Text("Weitere (${groupCounts[PokemonLanguageGroup.OTHER] ?: 0})".localized()) }
                 )
             }
         }
@@ -2685,7 +2688,7 @@ private fun PokemonCardsOverviewContent(
                     selected = releaseYearFilterMode != PokemonReleaseYearFilterMode.ALL,
                     onClick = { releaseYearMenuExpanded = true },
                     label = {
-                        Text("Jahr: ${releaseYearFilterMode.label}")
+                        Text("Jahr: ".localized() + releaseYearFilterMode.label.localized())
                     }
                 )
 
@@ -2695,7 +2698,7 @@ private fun PokemonCardsOverviewContent(
                 ) {
                     PokemonReleaseYearFilterMode.values().forEach { mode ->
                         DropdownMenuItem(
-                            text = { Text(mode.label) },
+                            text = { Text(mode.label.localized()) },
                             onClick = {
                                 onReleaseYearFilterModeSelected(mode)
                                 releaseYearMenuExpanded = false
@@ -2714,8 +2717,8 @@ private fun PokemonCardsOverviewContent(
                     onValueChange = onReleaseYearInputChange,
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    label = { Text("Jahr") },
-                    placeholder = { Text("z. B. 2016") },
+                    label = { Text("Jahr".localized()) },
+                    placeholder = { Text("z. B. 2016".localized()) },
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Number
                     ),
@@ -2724,7 +2727,7 @@ private fun PokemonCardsOverviewContent(
                             OutlinedIconButton(onClick = onClearReleaseYearFilter) {
                                 Icon(
                                     imageVector = Icons.Default.Clear,
-                                    contentDescription = "Jahresfilter zurücksetzen"
+                                    contentDescription = "Jahresfilter zurücksetzen".localized()
                                 )
                             }
                         }
@@ -2732,7 +2735,7 @@ private fun PokemonCardsOverviewContent(
                 )
             } else {
                 Text(
-                    text = "Nach Veröffentlichungsjahr filtern",
+                    text = "Nach Veröffentlichungsjahr filtern".localized(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -2741,7 +2744,7 @@ private fun PokemonCardsOverviewContent(
 
         uiState.pokemonCardsMessage?.let { message ->
             Text(
-                text = message,
+                text = message.localized(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -2785,7 +2788,7 @@ private fun PokemonCardsOverviewContent(
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "$languageName (${languageItems.size})",
+                                            text = "$languageName (${languageItems.size})".localized(),
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.weight(1f)
@@ -2797,9 +2800,9 @@ private fun PokemonCardsOverviewContent(
                                                 Icons.Default.ExpandMore
                                             },
                                             contentDescription = if (isExpanded) {
-                                                "$languageName einklappen"
+                                                "$languageName einklappen".localized()
                                             } else {
-                                                "$languageName ausklappen"
+                                                "$languageName ausklappen".localized()
                                             }
                                         )
                                     }
@@ -2880,7 +2883,7 @@ private fun PokemonCatalogCardItem(
                     error = {
                         AssetPlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "Kein Kartenbild"
+                            label = "Kein Kartenbild".localized()
                         )
                     }
                 )
@@ -2889,31 +2892,18 @@ private fun PokemonCatalogCardItem(
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(0.72f),
-                    label = "Kein Kartenbild"
+                    label = "Kein Kartenbild".localized()
                 )
             }
 
             Text(
-                text = card.name,
+                text = localizedDisplayName(card.name, card.englishName),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2
             )
 
-            card.englishName
-                ?.takeIf {
-                    it.isNotBlank() && !it.equals(card.name, ignoreCase = true)
-                }
-                ?.let { englishName ->
-                    Text(
-                        text = englishName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1
-                    )
-                }
-
             Text(
-                text = item.languageName,
+                text = item.languageName.localized(),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary
             )
@@ -2925,14 +2915,14 @@ private fun PokemonCatalogCardItem(
                         if (isNotEmpty()) append(" · ")
                         append(it)
                     }
-                }.ifBlank { "Kartennummer unbekannt" },
+                }.ifBlank { "Kartennummer unbekannt".localized() },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2
             )
 
             Text(
-                text = "In Sammlung: $ownedQuantity",
+                text = "In Sammlung: $ownedQuantity".localized(),
                 style = MaterialTheme.typography.labelSmall
             )
 
@@ -2943,7 +2933,7 @@ private fun PokemonCatalogCardItem(
             ) {
                 QuantityStepButton(
                     icon = Icons.Default.Remove,
-                    contentDescription = "Anzahl verringern",
+                    contentDescription = "Anzahl verringern".localized(),
                     enabled = quantity > 1 && !isAdding
                 ) { step ->
                     quantity = (quantity - step).coerceAtLeast(1)
@@ -2956,7 +2946,7 @@ private fun PokemonCatalogCardItem(
 
                 QuantityStepButton(
                     icon = Icons.Default.Add,
-                    contentDescription = "Anzahl erhöhen",
+                    contentDescription = "Anzahl erhöhen".localized(),
                     enabled = quantity < 999 && !isAdding
                 ) { step ->
                     quantity = (quantity + step).coerceAtMost(999)
@@ -2974,7 +2964,7 @@ private fun PokemonCatalogCardItem(
                         strokeWidth = 2.dp
                     )
                 } else {
-                    Text("${quantity}× hinzufügen")
+                    Text("${quantity}× hinzufügen".localized())
                 }
             }
         }
@@ -3098,7 +3088,8 @@ private fun CardDetailContent(
     when {
         error != null -> {
             CardDetailPage(
-                title = displayedCard?.name ?: "Karte wird geladen",
+                title = displayedCard?.let { localizedDisplayName(it.name, it.englishName) }
+                    ?: "Karte wird geladen".localized(),
                 onBack = onBack,
                 listState = listState
             ) {
@@ -3106,7 +3097,7 @@ private fun CardDetailContent(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ErrorContent(error)
                         AppButton(onClick = onBack) {
-                            Text("Zurück")
+                            Text("Zurück".localized())
                         }
                     }
                 }
@@ -3172,7 +3163,7 @@ private fun CardDetailContent(
             }
 
             CardDetailPage(
-                title = visibleCard.name,
+                title = localizedDisplayName(visibleCard.name, visibleCard.englishName),
                 onBack = onBack,
                 listState = listState,
                 contentModifier = swipeModifier
@@ -3194,7 +3185,7 @@ private fun CardDetailContent(
                                     (slideOutHorizontally { it / 4 } + fadeOut())
                             }
                         },
-                        label = "cardDetailSwipeAnimation"
+                        label = "cardDetailSwipeAnimation".localized()
                     ) { (animatedCard, imageUrl, finish) ->
                         CardDetailHero {
                             HoloCard(
@@ -3213,7 +3204,7 @@ private fun CardDetailContent(
                                 } else {
                                     AssetPlaceholder(
                                         modifier = Modifier.fillMaxSize(),
-                                        label = "Kein Kartenbild"
+                                        label = "Kein Kartenbild".localized()
                                     )
                                 }
                             }
@@ -3236,8 +3227,8 @@ private fun CardDetailContent(
 
                 item {
                     CardDetailSectionCard(
-                        title = "Sammlung",
-                        trailingText = "$selectedVariantCollectionQuantity in Sammlung"
+                        title = "Sammlung".localized(),
+                        trailingText = "In Sammlung: $selectedVariantCollectionQuantity".localized()
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -3250,7 +3241,7 @@ private fun CardDetailContent(
                             ) {
                                 QuantityStepButton(
                                     icon = Icons.Default.Remove,
-                                    contentDescription = "Hinzufügen-Menge verringern",
+                                    contentDescription = "Hinzufügen-Menge verringern".localized(),
                                     enabled = addQuantity > 1 && !isAddingToCollection &&
                                         !isRemovingFromCollection && !isLoading
                                 ) { step ->
@@ -3262,7 +3253,7 @@ private fun CardDetailContent(
                                 )
                                 QuantityStepButton(
                                     icon = Icons.Default.Add,
-                                    contentDescription = "Hinzufügen-Menge erhöhen",
+                                    contentDescription = "Hinzufügen-Menge erhöhen".localized(),
                                     enabled = addQuantity < 999 && !isAddingToCollection &&
                                         !isRemovingFromCollection && !isLoading
                                 ) { step ->
@@ -3282,7 +3273,7 @@ private fun CardDetailContent(
                                         strokeWidth = 2.dp
                                     )
                                 } else {
-                                    Text("Hinzufügen")
+                                    Text("Hinzufügen".localized())
                                 }
                             }
                         }
@@ -3298,7 +3289,7 @@ private fun CardDetailContent(
                             ) {
                                 QuantityStepButton(
                                     icon = Icons.Default.Remove,
-                                    contentDescription = "Entfernen-Menge verringern",
+                                    contentDescription = "Entfernen-Menge verringern".localized(),
                                     enabled = removeQuantity > 1 && !isAddingToCollection &&
                                         !isRemovingFromCollection && !isLoading
                                 ) { step ->
@@ -3310,7 +3301,7 @@ private fun CardDetailContent(
                                 )
                                 QuantityStepButton(
                                     icon = Icons.Default.Add,
-                                    contentDescription = "Entfernen-Menge erhöhen",
+                                    contentDescription = "Entfernen-Menge erhöhen".localized(),
                                     enabled = removeQuantity < selectedVariantCollectionQuantity &&
                                         !isAddingToCollection && !isRemovingFromCollection && !isLoading
                                 ) { step ->
@@ -3333,7 +3324,7 @@ private fun CardDetailContent(
                                         strokeWidth = 2.dp
                                     )
                                 } else {
-                                    Text("Entfernen")
+                                    Text("Entfernen".localized())
                                 }
                             }
                         }
@@ -3345,7 +3336,7 @@ private fun CardDetailContent(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Alle entfernen ($totalCardCollectionQuantity)",
+                                    text = "Alle entfernen ($totalCardCollectionQuantity)".localized(),
                                     color = MaterialTheme.colorScheme.error,
                                     textAlign = TextAlign.Center
                                 )
@@ -3355,21 +3346,21 @@ private fun CardDetailContent(
                 }
 
                 item {
-                    CardDetailSectionCard(title = "Wunschliste") {
+                    CardDetailSectionCard(title = "Wunschliste".localized()) {
                         if (wishlists.isEmpty()) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Keine Wunschliste vorhanden.",
+                                    text = "Keine Wunschliste vorhanden.".localized(),
                                     modifier = Modifier.weight(1f),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 InfoIconButton(
-                                    title = "Wunschliste hinzufügen",
-                                    description = "Erstelle zuerst im Bereich Profile unter Wunschlisten eine Liste. Danach kannst du diese Karte hier hinzufügen."
+                                    title = "Wunschliste hinzufügen".localized(),
+                                    description = "Erstelle zuerst im Bereich Profile unter Wunschlisten eine Liste. Danach kannst du diese Karte hier hinzufügen.".localized()
                                 )
                             }
                         } else {
@@ -3400,7 +3391,7 @@ private fun CardDetailContent(
                             }
                             ?.let { message ->
                                 Text(
-                                    text = message,
+                                    text = message.localized(),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.error
                                 )
@@ -3412,31 +3403,28 @@ private fun CardDetailContent(
                     CardDetailInfoCard(
                         contentKey = visibleCard.id,
                         rows = buildList {
-                            add("Set" to (displayedSetName ?: "Unbekannt"))
-                            add("Kartensprache" to displayedCardLanguage)
+                            add("Set" to (displayedSetName ?: "Unbekannt".localized()))
+                            add("Kartensprache" to displayedCardLanguage.localized())
                             add(
                                 "Preisquelle" to when {
-                                    displayedIsPriceLoading -> "Wird geladen …"
+                                    displayedIsPriceLoading -> "Wird geladen …".localized()
                                     displayedCurrentPrice != null -> {
                                         cardPriceSourceLanguage(displayedCurrentPrice.sourceCatalog)
                                             ?.let { "$it (Cardmarket)" }
                                             ?: "Unbekannt (Cardmarket)"
                                     }
-                                    else -> "Nicht verfügbar"
+                                    else -> "Nicht verfügbar".localized()
                                 }
                             )
-                            visibleCard.englishName
-                                ?.takeIf { it.isNotBlank() && !it.equals(visibleCard.name, ignoreCase = true) }
-                                ?.let { add("Englischer Name" to it) }
                             if (!hideCardNumber) {
                                 add(
                                     "Kartennummer" to (
-                                        visibleCard.number?.printed ?: visibleCard.number?.short ?: "Unbekannt"
+                                        visibleCard.number?.printed ?: visibleCard.number?.short ?: "Unbekannt".localized()
                                     )
                                 )
                             }
-                            add("Seltenheit" to (visibleCard.rarity ?: "Unbekannt"))
-                            add("Kartentyp" to (visibleCard.cardType ?: "Unbekannt"))
+                            add("Seltenheit" to (visibleCard.rarity ?: "Unbekannt".localized()))
+                            add("Kartentyp" to (visibleCard.cardType ?: "Unbekannt".localized()))
                             add("Vorhanden" to displayedCollectionQuantity.toString())
                         }
                     )
@@ -3454,7 +3442,7 @@ private fun CardDetailContent(
                     val variantQuantity =
                         displayedVariantCollectionQuantities[variant.id] ?: 0
                     CardDetailVariantRow(
-                        title = "${formatVariantValue(variant.name)} ($variantQuantity)",
+                        title = "${formatVariantValue(variant.name)} ($variantQuantity)".localized(),
                         details = listOfNotNull(
                             variant.finish?.let(::formatVariantValue),
                             variant.edition?.let { "Edition: ${formatVariantValue(it)}" },
@@ -3480,7 +3468,7 @@ private fun CardDetailContent(
 
         else -> {
             CardDetailPage(
-                title = "Karte wird geladen",
+                title = "Karte wird geladen".localized(),
                 onBack = onBack,
                 listState = listState
             ) {
@@ -3502,11 +3490,11 @@ private fun CardDetailContent(
     if (displayedCard != null && wishlistToRemoveAll != null && wishlistForRemoval != null) {
         AlertDialog(
             onDismissRequest = { wishlistToRemoveAll = null },
-            title = { Text("Karte aus Wunschliste entfernen?") },
+            title = { Text("Karte aus Wunschliste entfernen?".localized()) },
             text = {
                 Text(
-                    "Alle Exemplare und Druckvarianten dieser Karte werden aus der Wunschliste " +
-                        "'${wishlistForRemoval.name}' entfernt."
+                    "Alle Exemplare und Druckvarianten dieser Karte werden aus der Wunschliste '${wishlistForRemoval.name}' entfernt."
+                        .localized()
                 )
             },
             confirmButton = {
@@ -3517,12 +3505,12 @@ private fun CardDetailContent(
                         if (wishlistId != null) onRemoveAllFromWishlist(wishlistId)
                     }
                 ) {
-                    Text("Alle entfernen", color = MaterialTheme.colorScheme.error)
+                    Text("Alle entfernen".localized(), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { wishlistToRemoveAll = null }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -3531,11 +3519,11 @@ private fun CardDetailContent(
     if (displayedCard != null && showRemoveAllConfirmation) {
         AlertDialog(
             onDismissRequest = { showRemoveAllConfirmation = false },
-            title = { Text("Alle Exemplare entfernen?") },
+            title = { Text("Alle Exemplare entfernen?".localized()) },
             text = {
                 Text(
-                    "Damit werden alle Exemplare dieser Karte einschließlich aller Varianten " +
-                        "aus deinem aktiven Sammlungsprofil entfernt."
+                    "Damit werden alle Exemplare dieser Karte einschließlich aller Varianten aus deinem aktiven Sammlungsprofil entfernt."
+                        .localized()
                 )
             },
             confirmButton = {
@@ -3545,12 +3533,12 @@ private fun CardDetailContent(
                         onRemoveAllFromCollection()
                     }
                 ) {
-                    Text("Alle entfernen", color = MaterialTheme.colorScheme.error)
+                    Text("Alle entfernen".localized(), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { showRemoveAllConfirmation = false }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -3602,7 +3590,7 @@ private fun WishlistCardManagementControls(
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
             )
             Text(
-                text = "$selectedVariantQuantity gewünscht",
+                text = "$selectedVariantQuantity gewünscht".localized(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -3619,7 +3607,7 @@ private fun WishlistCardManagementControls(
             ) {
                 QuantityStepButton(
                     icon = Icons.Default.Remove,
-                    contentDescription = "Hinzufügen-Menge verringern",
+                    contentDescription = "Hinzufügen-Menge verringern".localized(),
                     enabled = addQuantity > 1 && !isUpdating && !isLoading
                 ) { step ->
                     addQuantity = (addQuantity - step).coerceAtLeast(1)
@@ -3627,7 +3615,7 @@ private fun WishlistCardManagementControls(
                 Text(text = addQuantity.toString(), style = MaterialTheme.typography.titleLarge)
                 QuantityStepButton(
                     icon = Icons.Default.Add,
-                    contentDescription = "Hinzufügen-Menge erhöhen",
+                    contentDescription = "Hinzufügen-Menge erhöhen".localized(),
                     enabled = addQuantity < 999 && !isUpdating && !isLoading
                 ) { step ->
                     addQuantity = (addQuantity + step).coerceAtMost(999)
@@ -3641,7 +3629,7 @@ private fun WishlistCardManagementControls(
                 if (isUpdating) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Hinzufügen")
+                    Text("Hinzufügen".localized())
                 }
             }
         }
@@ -3657,7 +3645,7 @@ private fun WishlistCardManagementControls(
             ) {
                 QuantityStepButton(
                     icon = Icons.Default.Remove,
-                    contentDescription = "Entfernen-Menge verringern",
+                    contentDescription = "Entfernen-Menge verringern".localized(),
                     enabled = removeQuantity > 1 && !isUpdating && !isLoading
                 ) { step ->
                     removeQuantity = (removeQuantity - step).coerceAtLeast(1)
@@ -3665,7 +3653,7 @@ private fun WishlistCardManagementControls(
                 Text(text = removeQuantity.toString(), style = MaterialTheme.typography.titleLarge)
                 QuantityStepButton(
                     icon = Icons.Default.Add,
-                    contentDescription = "Entfernen-Menge erhöhen",
+                    contentDescription = "Entfernen-Menge erhöhen".localized(),
                     enabled = removeQuantity < selectedVariantQuantity && !isUpdating && !isLoading
                 ) { step ->
                     removeQuantity = (removeQuantity + step).coerceAtMost(selectedVariantQuantity)
@@ -3680,7 +3668,7 @@ private fun WishlistCardManagementControls(
                 if (isUpdating) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text("Entfernen")
+                    Text("Entfernen".localized())
                 }
             }
         }
@@ -3692,7 +3680,7 @@ private fun WishlistCardManagementControls(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = "Alle aus Wunschliste entfernen ($totalCardQuantity)",
+                    text = "Alle aus Wunschliste entfernen ($totalCardQuantity)".localized(),
                     color = MaterialTheme.colorScheme.error,
                     textAlign = TextAlign.Center
                 )
@@ -3731,7 +3719,7 @@ private fun PokemonSpeciesSearchRow(
         ) {
             SetAssetImage(
                 url = item.artworkUrl,
-                contentDescription = "Artwork von ${item.displayName}",
+                contentDescription = "Artwork von ${item.displayName}".localized(),
                 modifier = Modifier.size(68.dp),
                 fallbackText = "Pokémon"
             )
@@ -3741,24 +3729,13 @@ private fun PokemonSpeciesSearchRow(
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
                 Text(
-                    text = item.displayName,
+                    text = localizedDisplayName(item.displayName, item.englishName),
                     style = MaterialTheme.typography.titleMedium
                 )
 
-                if (
-                    item.englishName.isNotBlank() &&
-                    !item.englishName.equals(item.displayName, ignoreCase = true)
-                ) {
-                    Text(
-                        text = item.englishName,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
                 Text(
-                    text = "Nr. ${species.dex.toString().padStart(4, '0')} · " +
-                            "${species.totalCardCount} Karten",
+                    text = "Nr. ${species.dex.toString().padStart(4, '0')} · ".localized() +
+                            "${species.totalCardCount} Karten".localized(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -3786,7 +3763,7 @@ private fun SetCard(
         ) {
             SetAssetImage(
                 url = item.logoUrl,
-                contentDescription = "Logo von ${set.name}",
+                contentDescription = "Logo von ${set.name}".localized(),
                 modifier = Modifier
                     .width(100.dp)
                     .height(60.dp),
@@ -3812,17 +3789,17 @@ private fun SetCard(
                     )
                 }
 
-                Text("Offiziell nummeriert: ${set.printedTotal ?: "?"}")
+                Text("Offiziell nummeriert: ${set.printedTotal ?: "?"}".localized())
 
                 Text(
-                    text = "${set.actualTotal ?: set.cardCount} Karten insgesamt",
+                    text = "${set.actualTotal ?: set.cardCount} Karten insgesamt".localized(),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
 
             SetAssetImage(
                 url = item.symbolUrl,
-                contentDescription = "Symbol von ${set.name}",
+                contentDescription = "Symbol von ${set.name}".localized(),
                 modifier = Modifier.size(36.dp),
                 fallbackText = "—"
             )
@@ -3876,7 +3853,7 @@ private fun CardGridItem(
             )
 
             Text(
-                text = card.name,
+                text = localizedDisplayName(card.name, card.englishName),
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2
             )
@@ -3884,7 +3861,7 @@ private fun CardGridItem(
             Text(
                 text = card.number?.printed
                     ?: card.number?.short
-                    ?: "Keine Nummer",
+                    ?: "Keine Nummer".localized(),
                 style = MaterialTheme.typography.bodySmall
             )
 
@@ -3901,14 +3878,14 @@ private fun CardGridItem(
                 if (availableLanguages.size > 1) {
                     AssistChip(
                         onClick = { showLanguagesDialog = true },
-                        label = { Text("Mehrsprachig") }
+                        label = { Text("Mehrsprachig".localized()) }
                     )
                 }
 
                 if (ownedLanguages.isNotEmpty()) {
                     AssistChip(
                         onClick = { showOwnedLanguagesDialog = true },
-                        label = { Text("Sprachen (${ownedLanguages.size})") }
+                        label = { Text("Sprachen (${ownedLanguages.size})".localized()) }
                     )
                 }
             }
@@ -3918,17 +3895,17 @@ private fun CardGridItem(
     if (showOwnedLanguagesDialog) {
         AlertDialog(
             onDismissRequest = { showOwnedLanguagesDialog = false },
-            title = { Text("Eigene Sprachen") },
+            title = { Text("Eigene Sprachen".localized()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     ownedLanguages.forEach { language ->
-                        Text("• $language")
+                        Text("• ${language.localized()}")
                     }
                 }
             },
             confirmButton = {
                 OutlinedButton(onClick = { showOwnedLanguagesDialog = false }) {
-                    Text("Schließen")
+                    Text("Schließen".localized())
                 }
             }
         )
@@ -3937,17 +3914,17 @@ private fun CardGridItem(
     if (showLanguagesDialog) {
         AlertDialog(
             onDismissRequest = { showLanguagesDialog = false },
-            title = { Text("Verfügbare Sprachfassungen") },
+            title = { Text("Verfügbare Sprachfassungen".localized()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     availableLanguages.forEach { language ->
-                        Text("• $language")
+                        Text("• ${language.localized()}")
                     }
                 }
             },
             confirmButton = {
                 OutlinedButton(onClick = { showLanguagesDialog = false }) {
-                    Text("Schließen")
+                    Text("Schließen".localized())
                 }
             }
         )
@@ -3964,7 +3941,7 @@ private fun SetAssetImage(
     if (url.isNullOrBlank()) {
         AssetPlaceholder(
             modifier = modifier,
-            label = fallbackText
+            label = fallbackText.localized()
         )
     } else {
         SubcomposeAsyncImage(
@@ -3975,13 +3952,13 @@ private fun SetAssetImage(
             loading = {
                 AssetPlaceholder(
                     modifier = Modifier.fillMaxSize(),
-                    label = "…"
+                    label = "…".localized()
                 )
             },
             error = {
                 AssetPlaceholder(
                     modifier = Modifier.fillMaxSize(),
-                    label = fallbackText
+                    label = fallbackText.localized()
                 )
             }
         )
@@ -4024,12 +4001,12 @@ private fun ErrorContent(message: String) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Daten konnten nicht geladen werden.",
+            text = "Daten konnten nicht geladen werden.".localized(),
             style = MaterialTheme.typography.titleMedium
         )
 
         Text(
-            text = message,
+            text = message.localized(),
             color = MaterialTheme.colorScheme.error
         )
     }

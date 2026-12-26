@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.sets
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
@@ -93,7 +95,7 @@ fun HoloCard(
             dampingRatio = 0.8f,
             stiffness = 700f
         ),
-        label = "cardRotationX"
+        label = "cardRotationX".localized()
     )
 
     val animatedRotationY by animateFloatAsState(
@@ -102,7 +104,7 @@ fun HoloCard(
             dampingRatio = 0.8f,
             stiffness = 700f
         ),
-        label = "cardRotationY"
+        label = "cardRotationY".localized()
     )
 
     Box(

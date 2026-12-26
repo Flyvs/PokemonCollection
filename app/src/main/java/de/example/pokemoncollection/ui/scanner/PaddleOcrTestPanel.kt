@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -69,13 +71,13 @@ fun PaddleOcrTestPanel(photoFile: File) {
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
         ) {
             Text(
-                text = "PaddleOCR-Vergleich",
+                text = "PaddleOCR-Vergleich".localized(),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleLarge
             )
             InfoIconButton(
-                title = "PaddleOCR-Vergleich",
-                description = "Das gleiche Foto wird zusätzlich mit PaddleOCR verarbeitet. Das Modell erkennt lateinische, japanische und chinesische Zeichen, aber keine koreanischen Hangul-Zeichen."
+                title = "PaddleOCR-Vergleich".localized(),
+                description = "Das gleiche Foto wird zusätzlich mit PaddleOCR verarbeitet. Das Modell erkennt lateinische, japanische und chinesische Zeichen, aber keine koreanischen Hangul-Zeichen.".localized()
             )
         }
 
@@ -106,21 +108,21 @@ fun PaddleOcrTestPanel(photoFile: File) {
         ) {
             Text(
                 when {
-                    isRecognizing -> "PaddleOCR läuft ..."
-                    result != null || errorMessage != null -> "PaddleOCR erneut testen"
-                    else -> "Mit PaddleOCR erkennen"
+                    isRecognizing -> "PaddleOCR läuft ...".localized()
+                    result != null || errorMessage != null -> "PaddleOCR erneut testen".localized()
+                    else -> "Mit PaddleOCR erkennen".localized()
                 }
             )
         }
 
         if (isRecognizing) {
             CircularProgressIndicator()
-            Text("PaddleOCR-Modell wird geladen bzw. das Bild wird erkannt ...")
+            Text("PaddleOCR-Modell wird geladen bzw. das Bild wird erkannt ...".localized())
         }
 
         errorMessage?.let { message ->
             Text(
-                text = message,
+                text = message.localized(),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -133,40 +135,40 @@ fun PaddleOcrTestPanel(photoFile: File) {
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "PaddleOCR-Ergebnis",
+                        text = "PaddleOCR-Ergebnis".localized(),
                         style = MaterialTheme.typography.titleMedium
                     )
 
                     Text(
-                        text = recognition.text.ifBlank { "Es wurde kein Text erkannt." },
+                        text = recognition.text.ifBlank { "Es wurde kein Text erkannt.".localized() },
                         style = MaterialTheme.typography.bodyMedium
                     )
 
                     Text(
-                        text = "Foto: ${recognition.imageWidth} × ${recognition.imageHeight} Pixel",
+                        text = "Foto: ${recognition.imageWidth} × ${recognition.imageHeight} Pixel".localized(),
                         style = MaterialTheme.typography.bodySmall
                     )
 
                     Text(
-                        text = "Erkannte Textzeilen: ${recognition.lineCount}",
+                        text = "Erkannte Textzeilen: ${recognition.lineCount}".localized(),
                         style = MaterialTheme.typography.bodySmall
                     )
 
                     Text(
-                        text = "Erkennungszeit: ${recognition.totalTimeMs} ms",
+                        text = "Erkennungszeit: ${recognition.totalTimeMs} ms".localized(),
                         style = MaterialTheme.typography.bodySmall
                     )
 
                     if (recognition.modelLoadTimeMs > 0L) {
                         Text(
-                            text = "Modell-Ladezeit beim ersten Start: ${recognition.modelLoadTimeMs} ms",
+                            text = "Modell-Ladezeit beim ersten Start: ${recognition.modelLoadTimeMs} ms".localized(),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
 
                     recognition.averageConfidence?.let { confidence ->
                         Text(
-                            text = "Durchschnittliche Erkennungssicherheit: ${(confidence * 100).roundToInt()} %",
+                            text = "Durchschnittliche Erkennungssicherheit: ${(confidence * 100).roundToInt()} %".localized(),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }

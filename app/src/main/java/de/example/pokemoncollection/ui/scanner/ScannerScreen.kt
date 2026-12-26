@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -971,12 +973,12 @@ fun ScannerScreen() {
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Zurück"
+                                contentDescription = "Zurück".localized()
                             )
                         }
 
                         Text(
-                            text = "Kartensuche",
+                            text = "Kartensuche".localized(),
                             style = MaterialTheme.typography.titleLarge
                         )
                     }
@@ -1036,7 +1038,7 @@ fun ScannerScreen() {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = "Aufnahme prüfen",
+                            text = "Aufnahme prüfen".localized(),
                             style = MaterialTheme.typography.headlineSmall
                         )
 
@@ -1055,7 +1057,7 @@ fun ScannerScreen() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Info,
-                                    contentDescription = "Erkennungsmodell",
+                                    contentDescription = "Erkennungsmodell".localized(),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1090,7 +1092,7 @@ fun ScannerScreen() {
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Search,
-                                    contentDescription = "Manuelle Kartensuche öffnen",
+                                    contentDescription = "Manuelle Kartensuche öffnen".localized(),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1122,7 +1124,7 @@ fun ScannerScreen() {
                                 CircularProgressIndicator()
                             } else {
                                 Text(
-                                    text = "Rahmenausschnitt konnte nicht vorbereitet werden.",
+                                    text = "Rahmenausschnitt konnte nicht vorbereitet werden.".localized(),
                                     modifier = Modifier.padding(16.dp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -1136,7 +1138,7 @@ fun ScannerScreen() {
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "Sprache: $language",
+                                    text = "Sprache: $language".localized(),
                                     modifier = Modifier.padding(12.dp),
                                     style = MaterialTheme.typography.bodyMedium
                                 )
@@ -1150,7 +1152,7 @@ fun ScannerScreen() {
 
                             Spacer(modifier = Modifier.height(8.dp))
 
-                            Text("Karte wird erkannt …")
+                            Text("Karte wird erkannt …".localized())
                         }
 
                         if (recognizedText != null) {
@@ -1169,16 +1171,16 @@ fun ScannerScreen() {
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Text(
-                                            text = "Erkannter Text",
+                                            text = "Erkannter Text".localized(),
                                             modifier = Modifier.weight(1f),
                                             style = MaterialTheme.typography.titleMedium
                                         )
 
                                         Text(
                                             text = if (recognizedTextExpanded) {
-                                                "Ausblenden"
+                                                "Ausblenden".localized()
                                             } else {
-                                                "Anzeigen"
+                                                "Anzeigen".localized()
                                             },
                                             color = MaterialTheme.colorScheme.primary,
                                             style = MaterialTheme.typography.labelLarge
@@ -1197,7 +1199,7 @@ fun ScannerScreen() {
                                             Spacer(modifier = Modifier.height(8.dp))
 
                                             Text(
-                                                text = "Hinweis: OCR-Verwechslungen in zahlenähnlichen Gruppen wurden automatisch korrigiert (O/o → 0).",
+                                                text = "Hinweis: OCR-Verwechslungen in zahlenähnlichen Gruppen wurden automatisch korrigiert (O/o → 0).".localized(),
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.secondary
                                             )
@@ -1213,14 +1215,14 @@ fun ScannerScreen() {
                             ocrError == null
                         ) {
                             Text(
-                                text = "Es konnte kein Text erkannt werden.",
+                                text = "Es konnte kein Text erkannt werden.".localized(),
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
 
                         ocrError?.let { error ->
                             Text(
-                                text = error,
+                                text = error.localized(),
                                 color = MaterialTheme.colorScheme.error
                             )
                         }
@@ -1267,7 +1269,7 @@ fun ScannerScreen() {
                                 enabled = !isRecognizing,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Erneut erkennen")
+                                Text("Erneut erkennen".localized())
                             }
                         }
 
@@ -1279,7 +1281,7 @@ fun ScannerScreen() {
                             enabled = !isRecognizing,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Neue Karte scannen")
+                            Text("Neue Karte scannen".localized())
                         }
                     }
                 }
@@ -1353,7 +1355,7 @@ fun ScannerScreen() {
 
                             cameraError?.let { error ->
                                 Text(
-                                    text = error,
+                                    text = error.localized(),
                                     modifier = Modifier
                                         .align(Alignment.BottomCenter)
                                         .padding(16.dp)
@@ -1387,7 +1389,7 @@ fun ScannerScreen() {
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Info,
-                                        contentDescription = "Erkennungsmodell",
+                                        contentDescription = "Erkennungsmodell".localized(),
                                         tint = Color.White
                                     )
                                 }
@@ -1421,7 +1423,7 @@ fun ScannerScreen() {
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Search,
-                                        contentDescription = "Manuelle Kartensuche öffnen",
+                                        contentDescription = "Manuelle Kartensuche öffnen".localized(),
                                         tint = Color.White
                                     )
                                 }
@@ -1432,7 +1434,7 @@ fun ScannerScreen() {
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "Karte innerhalb des Rahmens platzieren",
+                                    text = "Karte innerhalb des Rahmens platzieren".localized(),
                                     modifier = Modifier
                                         .background(
                                             Color.Black.copy(alpha = 0.65f),
@@ -1484,9 +1486,9 @@ fun ScannerScreen() {
                             ) {
                                 Text(
                                     if (isCapturing) {
-                                        "Aufnahme läuft ..."
+                                        "Aufnahme läuft ...".localized()
                                     } else {
-                                        "Foto aufnehmen"
+                                        "Foto aufnehmen".localized()
                                     }
                                 )
                             }
@@ -1508,7 +1510,7 @@ fun ScannerScreen() {
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text(
-                        text = "Kamerazugriff erforderlich",
+                        text = "Kamerazugriff erforderlich".localized(),
                         style = MaterialTheme.typography.headlineSmall
                     )
 
@@ -1522,7 +1524,7 @@ fun ScannerScreen() {
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Kamerazugriff erlauben")
+                        Text("Kamerazugriff erlauben".localized())
                     }
 
                     Spacer(modifier = Modifier.height(8.dp))
@@ -1543,7 +1545,7 @@ fun ScannerScreen() {
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Einstellungen öffnen")
+                        Text("Einstellungen öffnen".localized())
                     }
                 }
             }
@@ -1650,7 +1652,7 @@ fun ScannerScreen() {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         CircularProgressIndicator()
-                        Text("Kartendetails werden geladen …")
+                        Text("Kartendetails werden geladen …".localized())
                     }
                 }
             }
@@ -1722,14 +1724,14 @@ fun ScannerScreen() {
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            text = "Kartendetails konnten nicht geladen werden.",
+                            text = "Kartendetails konnten nicht geladen werden.".localized(),
                             style = MaterialTheme.typography.titleMedium
                         )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
                         Text(
-                            text = error,
+                            text = error.localized(),
                             color = MaterialTheme.colorScheme.error
                         )
 
@@ -1740,7 +1742,7 @@ fun ScannerScreen() {
                                 scannerViewModel.closeCandidateDetail()
                             }
                         ) {
-                            Text("Zurück")
+                            Text("Zurück".localized())
                         }
                     }
                 }
@@ -1963,7 +1965,7 @@ private fun OcrEngineSelector(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = if (compact) selectedEngine.label else "Texterkennung: ${selectedEngine.label}",
+                text = if (compact) selectedEngine.label.localized() else "Texterkennung: ${selectedEngine.label}".localized(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -2013,7 +2015,7 @@ private fun LanguageSelector(
             modifier = Modifier.fillMaxWidth()
         ) {
             Text(
-                text = if (compact) selectedLanguage.label else "Kartensprache: ${selectedLanguage.label}",
+                text = if (compact) selectedLanguage.label.localized() else "Kartensprache: ${selectedLanguage.label}".localized(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -2028,7 +2030,7 @@ private fun LanguageSelector(
             OcrLanguage.values().forEach { language ->
                 DropdownMenuItem(
                     text = {
-                        Text(language.label)
+                        Text(language.label.localized())
                     },
                     onClick = {
                         onLanguageSelected(language)
@@ -2077,7 +2079,7 @@ private fun OcrEngineInfoDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Erkennungsmodell") },
+        title = { Text("Erkennungsmodell".localized()) },
         text = {
             Column(
                 modifier = Modifier
@@ -2086,33 +2088,33 @@ private fun OcrEngineInfoDialog(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = selectedEngine.label,
+                    text = selectedEngine.label.localized(),
                     style = MaterialTheme.typography.titleSmall
                 )
 
                 Text(
-                    text = "Vorteile",
+                    text = "Vorteile".localized(),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
                 advantages.forEach { item ->
-                    Text("•  $item", style = MaterialTheme.typography.bodySmall)
+                    Text("•  ${item.localized()}", style = MaterialTheme.typography.bodySmall)
                 }
 
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Nachteile",
+                    text = "Nachteile".localized(),
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.error
                 )
                 disadvantages.forEach { item ->
-                    Text("•  $item", style = MaterialTheme.typography.bodySmall)
+                    Text("•  ${item.localized()}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Schließen")
+                Text("Schließen".localized())
             }
         }
     )

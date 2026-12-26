@@ -1,8 +1,7 @@
-# Pkmn Scanner
+# Pokémon Scanner
 
 An Android app for managing and tracking Pokémon card collections.
-The app language is currently only German.
-Next Version will support English too.
+The app currently supports German and English.
 
 ## Features
 
@@ -27,6 +26,10 @@ Next Version will support English too.
 4. Manage quantities and card variants.
 5. Browse your collection by set and view individual card details, including estimated values.
 
-## Sources
-- Card data comes from: https://www.cardcorpus.com/
-- Recognition: https://github.com/PADDLEPADDLE/PADDLEOCR & https://developers.google.com/ml-kit/vision/text-recognition
+## Sources & Attribution
+
+- **Card data, set information and card images:** [CardCorpus](https://www.cardcorpus.com/) ([API documentation](https://www.cardcorpus.com/docs))
+- **Card price data:** [CardCorpus Prices](https://www.cardcorpus.com/docs/prices)
+- **OCR / Text Recognition:** [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) and [Google ML Kit](https://developers.google.com/ml-kit/vision/text-recognition)
+
+CardCorpus data is licensed under **CC BY 4.0**. Crediting CardCorpus because of using its data.

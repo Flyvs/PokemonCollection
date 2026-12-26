@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.collection
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.aspectRatio
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.compose.SubcomposeAsyncImage
+import de.example.pokemoncollection.AppCurrencyState
 import de.example.pokemoncollection.data.local.CollectionEntryEntity
 import java.text.NumberFormat
 import java.util.Locale
@@ -167,7 +170,7 @@ fun CollectionScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Meine Sammlung",
+                text = "Meine Sammlung".localized(),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -183,7 +186,7 @@ fun CollectionScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowUpward,
-                    contentDescription = "Ganz nach oben springen"
+                    contentDescription = "Ganz nach oben springen".localized()
                 )
             }
 
@@ -200,7 +203,7 @@ fun CollectionScreen(
             ) {
                 Icon(
                     imageVector = Icons.Default.ArrowDownward,
-                    contentDescription = "Ganz nach unten springen"
+                    contentDescription = "Ganz nach unten springen".localized()
                 )
             }
         }
@@ -221,12 +224,12 @@ fun CollectionScreen(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(
-                                text = "Noch keine Karten in deiner Sammlung.",
+                                text = "Noch keine Karten in deiner Sammlung.".localized(),
                                 style = MaterialTheme.typography.titleMedium
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Füge sie im Kartenkatalog hinzu.",
+                                text = "Füge sie im Kartenkatalog hinzu.".localized(),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -260,13 +263,13 @@ fun CollectionScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Filteroptionen",
+                                text = "Filteroptionen".localized(),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             if (activeFilterCount > 0) {
                                 Text(
-                                    text = "($activeFilterCount aktiv)",
+                                    text = "($activeFilterCount aktiv)".localized(),
                                     modifier = Modifier.padding(start = 6.dp),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -279,7 +282,7 @@ fun CollectionScreen(
                             onValueChange = { setNameQuery = it },
                             modifier = Modifier.fillMaxWidth(),
                             singleLine = true,
-                            label = { Text("Setname oder ID") }
+                            label = { Text("Setname oder ID".localized()) }
                         )
 
                         Row(
@@ -295,9 +298,9 @@ fun CollectionScreen(
                                     label = {
                                         Text(
                                             text = if (selectedLanguage.isBlank()) {
-                                                "Sprache: Alle"
+                                                "Sprache: Alle".localized()
                                             } else {
-                                                "Sprache: $selectedLanguage"
+                                                "Sprache: $selectedLanguage".localized()
                                             },
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -310,7 +313,7 @@ fun CollectionScreen(
                                     onDismissRequest = { languageMenuExpanded = false }
                                 ) {
                                     DropdownMenuItem(
-                                        text = { Text("Alle Sprachen") },
+                                        text = { Text("Alle Sprachen".localized()) },
                                         onClick = {
                                             selectedLanguage = ""
                                             languageMenuExpanded = false
@@ -318,7 +321,7 @@ fun CollectionScreen(
                                     )
                                     availableLanguages.forEach { language ->
                                         DropdownMenuItem(
-                                            text = { Text(language) },
+                                            text = { Text(language.localized()) },
                                             onClick = {
                                                 selectedLanguage = language
                                                 languageMenuExpanded = false
@@ -335,7 +338,7 @@ fun CollectionScreen(
                                     onClick = { releaseYearMenuExpanded = true },
                                     label = {
                                         Text(
-                                            text = "Jahr: ${releaseYearFilterMode.label}",
+                                            text = "Jahr: ".localized() + releaseYearFilterMode.label.localized(),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -348,7 +351,7 @@ fun CollectionScreen(
                                 ) {
                                     CollectionReleaseYearFilterMode.values().forEach { mode ->
                                         DropdownMenuItem(
-                                            text = { Text(mode.label) },
+                                            text = { Text(mode.label.localized()) },
                                             onClick = {
                                                 releaseYearFilterModeKey = mode.key
                                                 releaseYearMenuExpanded = false
@@ -370,8 +373,8 @@ fun CollectionScreen(
                                 },
                                 modifier = Modifier.fillMaxWidth(),
                                 singleLine = true,
-                                label = { Text("Jahr") },
-                                placeholder = { Text("z. B. 2016") },
+                                label = { Text("Jahr".localized()) },
+                                placeholder = { Text("z. B. 2016".localized()) },
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Number
                                 ),
@@ -380,7 +383,7 @@ fun CollectionScreen(
                                         OutlinedIconButton(onClick = { releaseYearInput = "" }) {
                                             Icon(
                                                 imageVector = Icons.Default.Clear,
-                                                contentDescription = "Jahresfilter zurücksetzen"
+                                                contentDescription = "Jahresfilter zurücksetzen".localized()
                                             )
                                         }
                                     }
@@ -395,7 +398,7 @@ fun CollectionScreen(
                     contentType = "collection_sets_heading"
                 ) {
                     Text(
-                        text = "Sets (${filteredSetGroups.size})",
+                        text = "Sets (${filteredSetGroups.size})".localized(),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -409,7 +412,7 @@ fun CollectionScreen(
                                 .padding(24.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("Keine Karten gefunden.")
+                            Text("Keine Karten gefunden.".localized())
                         }
                     }
                 }
@@ -424,13 +427,13 @@ fun CollectionScreen(
                         CollectionSetHeader(
                             setName = group.setName,
                             subtitle = buildString {
-                                append("${group.entries.size} Karten")
+                                append("${group.entries.size} Karten".localized())
                                 group.releaseYear?.let { append(" · $it") }
                             },
                             priceText = group.collectionValue?.let { value ->
                                 buildString {
                                     append("Sammlungswert: ")
-                                    append(NumberFormat.getCurrencyInstance(Locale.GERMANY).format(value))
+                                    append(AppCurrencyState.format(value))
                                     val includedCount = group.totalEntryCount - group.excludedEntryCount
                                     if (group.pricedEntryCount < includedCount) {
                                         append(" · ${group.pricedEntryCount}/$includedCount Varianten bewertet")
@@ -438,11 +441,11 @@ fun CollectionScreen(
                                     if (group.excludedEntryCount > 0) {
                                         append(" · ${group.excludedEntryCount} ausgeschlossen")
                                     }
-                                }
+                                }.localized()
                             } ?: if (group.excludedEntryCount == group.totalEntryCount) {
-                                "Alle Karten ausgeschlossen"
+                                "Alle Karten ausgeschlossen".localized()
                             } else {
-                                "Keine Preisdaten"
+                                "Keine Preisdaten".localized()
                             },
                             logoUrl = group.logoUrl,
                             symbolUrl = group.symbolUrl,
@@ -514,7 +517,7 @@ private fun CollectionStatsCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Karten gesamt",
+                    text = "Karten gesamt".localized(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -538,7 +541,7 @@ private fun CollectionStatsCard(
                     .padding(start = 14.dp)
             ) {
                 Text(
-                    text = "Unterschiedliche Karten",
+                    text = "Unterschiedliche Karten".localized(),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -581,26 +584,26 @@ private fun CollectionSetHeader(
             if (logoUrl != null) {
                 SubcomposeAsyncImage(
                     model = logoUrl,
-                    contentDescription = "Logo von $setName",
+                    contentDescription = "Logo von $setName".localized(),
                     modifier = Modifier.size(width = 72.dp, height = 44.dp),
                     contentScale = ContentScale.Fit,
                     loading = {
                         SetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "…"
+                            label = "…".localized()
                         )
                     },
                     error = {
                         SetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "Kein Logo"
+                            label = "Kein Logo".localized()
                         )
                     }
                 )
             } else {
                 SetImagePlaceholder(
                     modifier = Modifier.size(width = 72.dp, height = 44.dp),
-                    label = "Kein Logo"
+                    label = "Kein Logo".localized()
                 )
             }
 
@@ -634,19 +637,19 @@ private fun CollectionSetHeader(
             if (symbolUrl != null) {
                 SubcomposeAsyncImage(
                     model = symbolUrl,
-                    contentDescription = "Symbol von $setName",
+                    contentDescription = "Symbol von $setName".localized(),
                     modifier = Modifier.size(30.dp),
                     contentScale = ContentScale.Fit,
                     loading = {
                         SetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "…"
+                            label = "…".localized()
                         )
                     },
                     error = {
                         SetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "—"
+                            label = "—".localized()
                         )
                     }
                 )
@@ -659,9 +662,9 @@ private fun CollectionSetHeader(
                     Icons.Default.ExpandMore
                 },
                 contentDescription = if (expanded) {
-                    "Set einklappen"
+                    "Set einklappen".localized()
                 } else {
-                    "Set ausklappen"
+                    "Set ausklappen".localized()
                 },
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -724,7 +727,7 @@ private fun CollectionCardItem(
             )
 
             Text(
-                text = "Nr. ${entry.cardNumber?.takeIf { it.isNotBlank() } ?: "—"}",
+                text = "Nr. ${entry.cardNumber?.takeIf { it.isNotBlank() } ?: "—"}".localized(),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -747,7 +750,7 @@ private fun CollectionCardImagePlaceholder(
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Kein Bild",
+            text = "Kein Bild".localized(),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center

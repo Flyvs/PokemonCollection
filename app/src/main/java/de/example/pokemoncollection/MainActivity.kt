@@ -63,6 +63,12 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.lifecycleScope
+import android.util.Log
+import de.example.pokemoncollection.data.price.CardCorpusPriceClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.CancellationException
 import coil3.compose.SubcomposeAsyncImage
 import de.example.pokemoncollection.data.local.CollectionEntryEntity
 import de.example.pokemoncollection.ui.backup.BackupScreen
@@ -70,7 +76,6 @@ import de.example.pokemoncollection.ui.collection.CollectionScreen
 import de.example.pokemoncollection.ui.home.HomeViewModel
 import de.example.pokemoncollection.ui.home.PriceHistoryPoint
 import de.example.pokemoncollection.ui.home.PriceOverviewCard
-import java.text.NumberFormat
 import java.util.Locale
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -110,7 +115,9 @@ private val DarkColors = darkColorScheme(
 private enum class SettingsPage {
     MENU,
     BACKUP,
-    APPEARANCE
+    APPEARANCE,
+    LANGUAGE,
+    CURRENCY
 }
 
 private enum class AppThemeMode(val preferenceValue: String) {
@@ -126,14 +133,65 @@ private enum class AppThemeMode(val preferenceValue: String) {
 
 private const val APP_PREFERENCES_NAME = "pkmn_scanner_preferences"
 private const val THEME_MODE_KEY = "theme_mode"
+private const val APP_LANGUAGE_KEY = "app_language"
+private const val APP_CURRENCY_KEY = "app_currency"
+private const val USD_PER_EUR_KEY = "cardcorpus_usd_per_eur"
+private const val CURRENCY_RATE_DAY_KEY = "cardcorpus_currency_rate_day"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         val preferences = getSharedPreferences(APP_PREFERENCES_NAME, android.content.Context.MODE_PRIVATE)
+        val initialLanguage = AppLanguage.fromPreference(preferences.getString(APP_LANGUAGE_KEY, null))
+        AppLanguageState.current = initialLanguage
+        val cachedUsdPerEur = preferences.getString(USD_PER_EUR_KEY, null)
+            ?.toDoubleOrNull()?.takeIf { it.isFinite() && it > 0.0 }
+        val storedCurrency = AppCurrency.fromPreference(preferences.getString(APP_CURRENCY_KEY, null))
+        val initialCurrency = if (storedCurrency == AppCurrency.USD && cachedUsdPerEur == null) {
+            AppCurrency.EUR
+        } else {
+            storedCurrency
+        }
+        AppCurrencyState.current = initialCurrency
+        AppCurrencyState.usdPerEur = cachedUsdPerEur
+        AppCurrencyState.rateDay = preferences.getString(CURRENCY_RATE_DAY_KEY, null)
+        if (initialCurrency != storedCurrency) {
+            preferences.edit().putString(APP_CURRENCY_KEY, initialCurrency.preferenceValue).apply()
+        }
+
+        // CardCorpus publishes current ECB-based exchange rates daily. Keep the last
+        // successful rate locally so the selected currency remains usable offline.
+        lifecycleScope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    CardCorpusPriceClient.api.getExchangeRates()
+                }
+                val baseCurrency = response.get("base")?.asString
+                val usdRate = if (baseCurrency == "EUR") {
+                    response.getAsJsonObject("rates")?.get("USD")?.asDouble
+                } else {
+                    null
+                }
+                val rateDay = response.get("day")?.asString
+                if (usdRate != null && usdRate.isFinite() && usdRate > 0.0) {
+                    AppCurrencyState.usdPerEur = usdRate
+                    AppCurrencyState.rateDay = rateDay
+                    preferences.edit()
+                        .putString(USD_PER_EUR_KEY, usdRate.toString())
+                        .putString(CURRENCY_RATE_DAY_KEY, rateDay)
+                        .apply()
+                }
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                Log.w("PkmnScanner", "CardCorpus exchange rates could not be refreshed; using cached rate.", exception)
+            }
+        }
 
         setContent {
+            var appLanguage by remember { mutableStateOf(initialLanguage) }
+            var appCurrency by remember { mutableStateOf(initialCurrency) }
             var themeMode by remember {
                 mutableStateOf(
                     AppThemeMode.fromPreference(preferences.getString(THEME_MODE_KEY, null))
@@ -143,6 +201,22 @@ class MainActivity : ComponentActivity() {
             PokemonAppTheme(themeMode = themeMode) {
                 PokemonCollectionApp(
                     themeMode = themeMode,
+                    appLanguage = appLanguage,
+                    appCurrency = appCurrency,
+                    onAppCurrencyChange = { newCurrency ->
+                        appCurrency = newCurrency
+                        AppCurrencyState.current = newCurrency
+                        preferences.edit()
+                            .putString(APP_CURRENCY_KEY, newCurrency.preferenceValue)
+                            .apply()
+                    },
+                    onAppLanguageChange = { newLanguage ->
+                        appLanguage = newLanguage
+                        AppLanguageState.current = newLanguage
+                        preferences.edit()
+                            .putString(APP_LANGUAGE_KEY, newLanguage.preferenceValue)
+                            .apply()
+                    },
                     onThemeModeChange = { newMode ->
                         themeMode = newMode
                         preferences.edit()
@@ -187,6 +261,10 @@ private fun PokemonAppTheme(
 @Composable
 private fun PokemonCollectionApp(
     themeMode: AppThemeMode,
+    appLanguage: AppLanguage,
+    appCurrency: AppCurrency,
+    onAppCurrencyChange: (AppCurrency) -> Unit,
+    onAppLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (AppThemeMode) -> Unit
 ) {
     var selectedTab by rememberSaveable {
@@ -260,10 +338,10 @@ private fun PokemonCollectionApp(
             NavigationBar {
                 val tabs = listOf(
                     "Home",
-                    "Sammlung",
+                    "Sammlung".localized(),
                     "Sets",
                     "Scanner",
-                    "Profile"
+                    "Profile".localized()
                 )
 
                 tabs.forEachIndexed { index, title ->
@@ -316,6 +394,12 @@ private fun PokemonCollectionApp(
                                     },
                                     onAppearanceClick = {
                                         settingsPage = SettingsPage.APPEARANCE
+                                    },
+                                    onLanguageClick = {
+                                        settingsPage = SettingsPage.LANGUAGE
+                                    },
+                                    onCurrencyClick = {
+                                        settingsPage = SettingsPage.CURRENCY
                                     }
                                 )
 
@@ -328,6 +412,24 @@ private fun PokemonCollectionApp(
                                 SettingsPage.APPEARANCE -> AppearanceSettingsScreen(
                                     themeMode = themeMode,
                                     onThemeModeChange = onThemeModeChange,
+                                    onBackClick = {
+                                        settingsPage = SettingsPage.MENU
+                                    }
+                                )
+
+                                SettingsPage.LANGUAGE -> LanguageSettingsScreen(
+                                    appLanguage = appLanguage,
+                                    onLanguageChange = onAppLanguageChange,
+                                    onBackClick = {
+                                        settingsPage = SettingsPage.MENU
+                                    }
+                                )
+
+                                SettingsPage.CURRENCY -> CurrencySettingsScreen(
+                                    appCurrency = appCurrency,
+                                    onCurrencyChange = onAppCurrencyChange,
+                                    exchangeRate = AppCurrencyState.usdPerEur,
+                                    rateDay = AppCurrencyState.rateDay,
                                     onBackClick = {
                                         settingsPage = SettingsPage.MENU
                                     }
@@ -483,9 +585,9 @@ fun HomeScreen(
     }
 
     val totalCardsUnit = if (homeUiState.totalCardCount == 1) {
-        "Karte"
+        "Karte".localized()
     } else {
-        "Karten"
+        "Karten".localized()
     }
 
     val uniqueCardsValue = if (homeUiState.isLoading) {
@@ -494,7 +596,7 @@ fun HomeScreen(
         homeUiState.uniqueCardCount.toString()
     }
 
-    val uniqueCardsDescription = "verschiedene Karten gesammelt"
+    val uniqueCardsDescription = "verschiedene Karten gesammelt".localized()
 
     val setCountValue = if (homeUiState.isLoading) {
         "…"
@@ -503,9 +605,9 @@ fun HomeScreen(
     }
 
     val setCountDescription = if (homeUiState.setCount == 1) {
-        "Set mit Karten in deiner Sammlung"
+        "Set mit Karten in deiner Sammlung".localized()
     } else {
-        "Sets mit Karten in deiner Sammlung"
+        "Sets mit Karten in deiner Sammlung".localized()
     }
 
     PullToRefreshBox(
@@ -527,14 +629,14 @@ fun HomeScreen(
         ) {
             Column {
                 Text(
-                    text = "Pokémon",
+                    text = "Pokémon".localized(),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
 
                 Text(
-                    text = "Collection",
+                    text = "Collection".localized(),
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -570,7 +672,7 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Meine Sammlung",
+                    text = "Meine Sammlung".localized(),
                     color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold
@@ -660,13 +762,13 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Sammlungswert",
+                    text = "Sammlungswert".localized(),
                     fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold
                 )
 
                 Text(
-                    text = homeUiState.collectionValue?.let(::formatEuro) ?: "Keine Preisdaten",
+                    text = (homeUiState.collectionValue?.let(::formatEuro) ?: "Keine Preisdaten".localized()).localized(),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
@@ -680,10 +782,10 @@ fun HomeScreen(
                         "${homeUiState.pricedEntryCount} von ${homeUiState.pricedEntryCount + homeUiState.unpricedEntryCount} berücksichtigten Einträgen bepreist"
                     homeUiState.excludedEntryCount > 0 && homeUiState.pricedEntryCount == 0 &&
                             homeUiState.unpricedEntryCount == 0 ->
-                        "Alle Einträge von der Bewertung ausgeschlossen"
+                        "Alle Einträge von der Bewertung ausgeschlossen".localized()
                     homeUiState.unpricedEntryCount > 0 ->
                         "Keine Preisdaten für ${homeUiState.unpricedEntryCount} berücksichtigte Einträge"
-                    else -> "Keine Preisdaten"
+                    else -> "Keine Preisdaten".localized()
                 }
                 val coverageWithExcluded = if (homeUiState.excludedEntryCount > 0) {
                     "$coverageText · ${homeUiState.excludedEntryCount} ausgeschlossen"
@@ -691,20 +793,20 @@ fun HomeScreen(
                     coverageText
                 }
                 Text(
-                    text = coverageWithExcluded,
+                    text = coverageWithExcluded.localized(),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
                 priceSyncError?.let { error ->
                     Text(
-                        text = "Preisabruf fehlgeschlagen: $error",
+                        text = "Preisabruf fehlgeschlagen: $error".localized(),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.error
                     )
                 }
                 if (homeUiState.unpricedEntryCount > 0 && homeUiState.collectionValue != null) {
                     Text(
-                        text = "Teilwert · nicht alle Karten bepreist",
+                        text = "Teilwert · nicht alle Karten bepreist".localized(),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.tertiary
                     )
@@ -712,7 +814,7 @@ fun HomeScreen(
 
                 homeUiState.priceDay?.let { day ->
                     Text(
-                        text = "Letzter verwendeter Preisstand: $day",
+                        text = "Letzter verwendeter Preisstand: $day".localized(),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                     )
@@ -728,7 +830,7 @@ fun HomeScreen(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "Preisentwicklung",
+                        text = "Preisentwicklung".localized(),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -738,7 +840,7 @@ fun HomeScreen(
                         } else {
                             Icons.Filled.KeyboardArrowDown
                         },
-                        contentDescription = if (isPriceDevelopmentExpanded) "Preisentwicklung einklappen" else "Preisentwicklung ausklappen"
+                        contentDescription = if (isPriceDevelopmentExpanded) "Preisentwicklung einklappen".localized() else "Preisentwicklung ausklappen".localized()
                     )
                 }
 
@@ -764,34 +866,34 @@ fun HomeScreen(
                             val hasPartialCoverage = visibleHistory.any { it.coveredEntries < it.totalEntries }
                             val availabilityText = when {
                                 firstAvailableDay != null && firstAvailableDay > requestedStart ->
-                                    "Historische Daten ab $firstAvailableDay verfügbar"
+                                    "Historische Daten ab $firstAvailableDay verfügbar".localized()
                                 hasPartialCoverage ->
-                                    "Teilweise historische Daten verfügbar"
+                                    "Teilweise historische Daten verfügbar".localized()
                                 else ->
-                                    "Daten für den gesamten Zeitraum"
+                                    "Daten für den gesamten Zeitraum".localized()
                             }
                             Text(
-                                text = "${historyRangeStart.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY))} – " +
-                                    "${historyRangeEnd.format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY))} · " +
-                                    "${latest.coveredEntries}/${latest.totalEntries} bepreiste Einträge im Verlauf",
+                                text = "${historyRangeStart.format(appDateFormatter())} – " +
+                                    "${historyRangeEnd.format(appDateFormatter())} · " +
+                                    "${latest.coveredEntries}/${latest.totalEntries} bepreiste Einträge im Verlauf".localized(),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                             )
                             Text(
-                                text = "$availabilityText · Diagramm antippen für Details",
+                                text = "$availabilityText · Diagramm antippen für Details".localized(),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
                             )
                         }
                     } else if (homeUiState.pricedEntryCount > 0) {
                         Text(
-                            text = "Verlauf wird geladen …",
+                            text = "Verlauf wird geladen …".localized(),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
                     } else {
                         Text(
-                            text = "Keine historischen Preisdaten.",
+                            text = "Keine historischen Preisdaten.".localized(),
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                         )
@@ -801,7 +903,7 @@ fun HomeScreen(
                         onClick = { showPriceOverview = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Detaillierte Preisübersicht")
+                        Text("Detaillierte Preisübersicht".localized())
                     }
                 }
             }
@@ -928,18 +1030,18 @@ private fun PriceOverviewDialog(
                     }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = if (showTopTenGrid) "Zur Preisübersicht" else "Zurück"
+                            contentDescription = if (showTopTenGrid) "Zur Preisübersicht".localized() else "Zurück".localized()
                         )
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (showTopTenGrid) "10 wertvollste Karten" else "Detaillierte Preisübersicht",
+                            text = if (showTopTenGrid) "10 wertvollste Karten".localized() else "Detaillierte Preisübersicht".localized(),
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold
                         )
                         if (showTopTenGrid || isLoading) {
                             Text(
-                                text = if (showTopTenGrid) "Nach Einzelpreis sortiert" else "Preisdaten werden geladen …",
+                                text = if (showTopTenGrid) "Nach Einzelpreis sortiert".localized() else "Preisdaten werden geladen …".localized(),
                                 fontSize = 11.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                             )
@@ -951,7 +1053,7 @@ private fun PriceOverviewDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.KeyboardArrowUp,
-                            contentDescription = "Zum Anfang springen"
+                            contentDescription = "Zum Anfang springen".localized()
                         )
                     }
                     if (!showTopTenGrid) OutlinedIconButton(
@@ -965,7 +1067,7 @@ private fun PriceOverviewDialog(
                     ) {
                         Icon(
                             imageVector = Icons.Filled.KeyboardArrowDown,
-                            contentDescription = "Zum Ende springen"
+                            contentDescription = "Zum Ende springen".localized()
                         )
                     }
                 }
@@ -994,7 +1096,7 @@ private fun PriceOverviewDialog(
                                     ) + fadeOut(animationSpec = tween(160)))
                         }
                     },
-                    label = "price-overview-horizontal-navigation"
+                    label = "price-overview-horizontal-navigation".localized()
                 ) { showingTopTen ->
                     if (showingTopTen) {
                         if (topTenCards.isEmpty()) {
@@ -1005,7 +1107,7 @@ private fun PriceOverviewDialog(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    "Keine aktuellen Preisdaten für deine Sammlung.",
+                                    "Keine aktuellen Preisdaten für deine Sammlung.".localized(),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -1029,13 +1131,13 @@ private fun PriceOverviewDialog(
                                     ) {
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
-                                                text = "Gesamtwert",
+                                                text = "Gesamtwert".localized(),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.SemiBold,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                             Text(
-                                                text = "Preis × Anzahl",
+                                                text = "Preis × Anzahl".localized(),
                                                 fontSize = 11.sp,
                                                 color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.72f)
                                             )
@@ -1093,13 +1195,13 @@ private fun PriceOverviewDialog(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            "10 wertvollste Karten",
+                                            "10 wertvollste Karten".localized(),
                                             fontWeight = FontWeight.SemiBold
                                         )
                                     }
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                                        contentDescription = "Top 10 öffnen"
+                                        contentDescription = "Top 10 öffnen".localized()
                                     )
                                 }
                             }
@@ -1109,12 +1211,12 @@ private fun PriceOverviewDialog(
                                     Tab(
                                         selected = selectedTab == 0,
                                         onClick = { selectedTab = 0 },
-                                        text = { Text("Mit Preisdaten (${pricedCards.size})") }
+                                        text = { Text("Mit Preisdaten (${pricedCards.size})".localized()) }
                                     )
                                     Tab(
                                         selected = selectedTab == 1,
                                         onClick = { selectedTab = 1 },
-                                        text = { Text("Ohne Preisdaten (${unpricedCards.size})") }
+                                        text = { Text("Ohne Preisdaten (${unpricedCards.size})".localized()) }
                                     )
                                 }
                 
@@ -1125,11 +1227,11 @@ private fun PriceOverviewDialog(
                                         .fillMaxWidth()
                                         .padding(horizontal = 12.dp, vertical = 8.dp),
                                     singleLine = true,
-                                    label = { Text("Karte oder Set suchen") },
+                                    label = { Text("Karte oder Set suchen".localized()) },
                                     trailingIcon = {
                                         if (searchQuery.isNotEmpty()) {
                                             OutlinedButton(onClick = { searchQuery = "" }) {
-                                                Text("Löschen")
+                                                Text("Löschen".localized())
                                             }
                                         }
                                     }
@@ -1147,11 +1249,11 @@ private fun PriceOverviewDialog(
                                         } else {
                                             Text(
                                                 text = if (normalizedQuery.isNotBlank()) {
-                                                    "Keine Karten für diese Suche gefunden."
+                                                    "Keine Karten für diese Suche gefunden.".localized()
                                                 } else if (selectedTab == 0) {
-                                                    "Keine Preisdaten für deine Sammlung."
+                                                    "Keine Preisdaten für deine Sammlung.".localized()
                                                 } else {
-                                                    "Alle Karten sind bepreist."
+                                                    "Alle Karten sind bepreist.".localized()
                                                 },
                                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                                             )
@@ -1187,11 +1289,11 @@ private fun PriceOverviewDialog(
                                                     if (excludedCount > 0) {
                                                         append(" · $excludedCount ausgeschlossen")
                                                     }
-                                                }
+                                                }.localized()
                                             } else if (includedCards.isEmpty()) {
-                                                "Alle Karten ausgeschlossen"
+                                                "Alle Karten ausgeschlossen".localized()
                                             } else {
-                                                "Keine Preisdaten"
+                                                "Keine Preisdaten".localized()
                                             }
                                             item(
                                                 key = "set-header-$setKey",
@@ -1199,7 +1301,7 @@ private fun PriceOverviewDialog(
                                             ) {
                                                 PriceOverviewSetHeader(
                                                     setName = firstCard.setName,
-                                                    subtitle = "$uniqueCardCount Karten",
+                                                    subtitle = "$uniqueCardCount Karten".localized(),
                                                     priceText = collectionValueText,
                                                     logoUrl = firstCard.setLogoUrl,
                                                     symbolUrl = firstCard.setSymbolUrl,
@@ -1232,7 +1334,7 @@ private fun PriceOverviewDialog(
                                                         ) {
                                                             CircularProgressIndicator(modifier = Modifier.size(24.dp))
                                                             Text(
-                                                                text = "Set-Reihenfolge wird geladen …",
+                                                                text = "Set-Reihenfolge wird geladen …".localized(),
                                                                 fontSize = 12.sp,
                                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                                             )
@@ -1292,26 +1394,26 @@ private fun PriceOverviewSetHeader(
             if (logoUrl != null) {
                 SubcomposeAsyncImage(
                     model = logoUrl,
-                    contentDescription = "Logo von $setName",
+                    contentDescription = "Logo von $setName".localized(),
                     modifier = Modifier.size(width = 72.dp, height = 44.dp),
                     contentScale = ContentScale.Fit,
                     loading = {
                         PriceOverviewSetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "…"
+                            label = "…".localized()
                         )
                     },
                     error = {
                         PriceOverviewSetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "Kein Logo"
+                            label = "Kein Logo".localized()
                         )
                     }
                 )
             } else {
                 PriceOverviewSetImagePlaceholder(
                     modifier = Modifier.size(width = 72.dp, height = 44.dp),
-                    label = "Kein Logo"
+                    label = "Kein Logo".localized()
                 )
             }
 
@@ -1342,19 +1444,19 @@ private fun PriceOverviewSetHeader(
             if (symbolUrl != null) {
                 SubcomposeAsyncImage(
                     model = symbolUrl,
-                    contentDescription = "Symbol von $setName",
+                    contentDescription = "Symbol von $setName".localized(),
                     modifier = Modifier.size(30.dp),
                     contentScale = ContentScale.Fit,
                     loading = {
                         PriceOverviewSetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "…"
+                            label = "…".localized()
                         )
                     },
                     error = {
                         PriceOverviewSetImagePlaceholder(
                             modifier = Modifier.fillMaxSize(),
-                            label = "—"
+                            label = "—".localized()
                         )
                     }
                 )
@@ -1362,7 +1464,7 @@ private fun PriceOverviewSetHeader(
 
             Icon(
                 imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                contentDescription = if (expanded) "Set einklappen" else "Set ausklappen",
+                contentDescription = if (expanded) "Set einklappen".localized() else "Set ausklappen".localized(),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -1510,7 +1612,7 @@ private fun PriceOverviewCardItem(
 
             if (rank != null) {
                 Text(
-                    text = "Platz $rank",
+                    text = "Platz $rank".localized(),
                     fontWeight = FontWeight.Bold,
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.primary
@@ -1532,7 +1634,7 @@ private fun PriceOverviewCardItem(
                 maxLines = 2
             )
             Text(
-                text = "×${card.quantity} · ${card.variantName}",
+                text = "×${card.quantity} · ${card.variantName}".localized(),
                 fontSize = 10.sp,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.68f),
                 maxLines = 2
@@ -1540,7 +1642,7 @@ private fun PriceOverviewCardItem(
 
             if (card.isExcludedFromValuation) {
                 Text(
-                    text = "Von Bewertung ausgeschlossen",
+                    text = "Von Bewertung ausgeschlossen".localized(),
                     fontSize = 10.sp,
                     color = MaterialTheme.colorScheme.tertiary,
                     fontWeight = FontWeight.SemiBold
@@ -1550,33 +1652,33 @@ private fun PriceOverviewCardItem(
             if (showPrices) {
                 HorizontalDivider()
                 PriceOverviewMetricLine(
-                    label = "Niedrigster Preis",
+                    label = "Niedrigster Preis".localized(),
                     value = card.lowestPrice,
                     day = card.lowestPriceDay,
                     sourceCatalog = card.lowestSourceCatalog
                 )
                 PriceOverviewMetricLine(
-                    label = "Höchster Preis",
+                    label = "Höchster Preis".localized(),
                     value = card.highestPrice,
                     day = card.highestPriceDay,
                     sourceCatalog = card.highestSourceCatalog
                 )
                 PriceOverviewMetricLine(
-                    label = if (card.hasManualPrice) "Manueller Preis" else "Aktueller Preis",
+                    label = if (card.hasManualPrice) "Manueller Preis".localized() else "Aktueller Preis".localized(),
                     value = card.currentPrice,
                     day = card.currentPriceDay,
                     sourceCatalog = card.currentSourceCatalog
                 )
                 if (card.currentPrice != null && !card.isExcludedFromValuation) {
                     Text(
-                        text = "Bestandswert: ${formatEuro(card.currentPrice * card.quantity)}",
+                        text = "Bestandswert: ${formatEuro(card.currentPrice * card.quantity)}".localized(),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary
                     )
                 } else if (card.currentPrice != null) {
                     Text(
-                        text = "Wird nicht in die Bewertung eingerechnet",
+                        text = "Wird nicht in die Bewertung eingerechnet".localized(),
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.tertiary
                     )
@@ -1584,14 +1686,14 @@ private fun PriceOverviewCardItem(
 
                 if (card.hasManualPrice) {
                     Text(
-                        text = "Manueller Preis überschreibt den Original-Preis",
+                        text = "Manueller Preis überschreibt den Original-Preis".localized(),
                         fontSize = 10.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             } else {
                 Text(
-                    text = "Sprache: ${catalogLanguageName(card.originalCatalog)} · keine Preisdaten",
+                    text = "Sprache: ${catalogLanguageName(card.originalCatalog)} · keine Preisdaten".localized(),
                     fontSize = 11.sp,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 )
@@ -1609,7 +1711,7 @@ private fun PriceOverviewImagePlaceholder(modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Kein Kartenbild",
+            text = "Kein Kartenbild".localized(),
             fontSize = 11.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
         )
@@ -1652,7 +1754,7 @@ private fun PriceOverviewMetricLine(
             )
         }
         Text(
-            text = "Quelle: ${catalogLanguageName(sourceCatalog)}",
+            text = "Quelle: ${catalogLanguageName(sourceCatalog)}".localized(),
             modifier = Modifier.fillMaxWidth(),
             fontSize = 9.sp,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.58f),
@@ -1662,10 +1764,20 @@ private fun PriceOverviewMetricLine(
     }
 }
 
+private fun appFormattingLocale(): Locale =
+    if (AppLanguageState.current == AppLanguage.GERMAN) Locale.GERMANY else Locale.US
+
+private fun appDateFormatter(): DateTimeFormatter =
+    if (AppLanguageState.current == AppLanguage.GERMAN) {
+        DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY)
+    } else {
+        DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.US)
+    }
+
 private fun formatOverviewDate(day: String?): String {
-    if (day.isNullOrBlank()) return "Kein Datum"
+    if (day.isNullOrBlank()) return "Kein Datum".localized()
     return runCatching {
-        LocalDate.parse(day).format(DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY))
+        LocalDate.parse(day).format(appDateFormatter())
     }.getOrDefault(day)
 }
 
@@ -1694,8 +1806,7 @@ private fun catalogLanguageName(catalog: String?): String {
     }
 }
 
-private fun formatEuro(value: Double): String =
-    NumberFormat.getCurrencyInstance(Locale.GERMANY).format(value)
+private fun formatEuro(value: Double): String = AppCurrencyState.format(value)
 
 @Composable
 private fun HistoryRangeSelector(
@@ -1712,14 +1823,14 @@ private fun HistoryRangeSelector(
             FilterChip(
                 selected = selectedRange == range,
                 onClick = { onRangeSelected(range) },
-                label = { Text("${range}T") }
+                label = { Text(if (AppLanguageState.current == AppLanguage.ENGLISH) "${range}D" else "${range}T") }
             )
         }
         if (showInfo) {
             Spacer(modifier = Modifier.weight(1f))
             InfoIconButton(
-                title = "Preisentwicklung",
-                description = "Historische Werte können Teilwerte sein. Zwischen Messpunkten wird je Karte der letzte bekannte Preis fortgeschrieben. Karten ohne ältere Historie werden ab dem ersten verfügbaren Preis berücksichtigt."
+                title = "Preisentwicklung".localized(),
+                description = "Historische Werte können Teilwerte sein. Zwischen Messpunkten wird je Karte der letzte bekannte Preis fortgeschrieben. Karten ohne ältere Historie werden ab dem ersten verfügbaren Preis berücksichtigt.".localized()
             )
         }
     }
@@ -1751,7 +1862,7 @@ private fun PriceHistoryDetailDialog(
     }
     val highestPoint = points.maxByOrNull { it.value }
     val lowestPoint = points.minByOrNull { it.value }
-    val dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy", Locale.GERMANY)
+    val dateFormatter = appDateFormatter()
     val actualFirstDate = firstPoint?.day?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
     Dialog(
@@ -1782,17 +1893,17 @@ private fun PriceHistoryDetailDialog(
                         OutlinedIconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Schließen"
+                                contentDescription = "Schließen".localized()
                             )
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Preisentwicklung",
+                                text = "Preisentwicklung".localized(),
                                 fontSize = 22.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Sammlungswert im Zeitverlauf",
+                                text = "Sammlungswert im Zeitverlauf".localized(),
                                 fontSize = 13.sp,
                                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
                             )
@@ -1821,7 +1932,7 @@ private fun PriceHistoryDetailDialog(
                             )
                             if (actualFirstDate != null && actualFirstDate.isAfter(rangeStart)) {
                                 Text(
-                                    text = "Vor dem ${actualFirstDate.format(dateFormatter)} fehlen vollständige Verlaufsdaten.",
+                                    text = "Vor dem ${actualFirstDate.format(dateFormatter)} fehlen vollständige Verlaufsdaten.".localized(),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.tertiary
                                 )
@@ -1831,7 +1942,7 @@ private fun PriceHistoryDetailDialog(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "${points.size} Tageswerte im Diagramm",
+                                    text = "${points.size} Tageswerte im Diagramm".localized(),
                                     modifier = Modifier.weight(1f),
                                     fontSize = 12.sp,
                                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -1847,12 +1958,12 @@ private fun PriceHistoryDetailDialog(
                         ) {
                             HistoryMetricTile(
                                 modifier = Modifier.weight(1f),
-                                title = "Startwert",
+                                title = "Startwert".localized(),
                                 value = formatEuro(firstPoint.value)
                             )
                             HistoryMetricTile(
                                 modifier = Modifier.weight(1f),
-                                title = "Letzter Wert",
+                                title = "Letzter Wert".localized(),
                                 value = formatEuro(latestPoint.value)
                             )
                             val changeText = when {
@@ -1862,16 +1973,16 @@ private fun PriceHistoryDetailDialog(
                             }
                             HistoryMetricTile(
                                 modifier = Modifier.weight(1f),
-                                title = "Veränderung",
+                                title = "Veränderung".localized(),
                                 value = changeText,
                                 supportingText = changePercent?.let {
-                                    String.format(Locale.GERMANY, "%+.1f%%", it)
+                                    String.format(appFormattingLocale(), "%+.1f%%", it)
                                 }
                             )
                         }
 
                         Text(
-                            text = "Erster Messpunkt: ${runCatching { LocalDate.parse(firstPoint.day).format(dateFormatter) }.getOrDefault(firstPoint.day)} · " +
+                            text = "Erster Messpunkt: ".localized() + "${runCatching { LocalDate.parse(firstPoint.day).format(dateFormatter) }.getOrDefault(firstPoint.day)} · " +
                                 "Letzter Messpunkt: ${runCatching { LocalDate.parse(latestPoint.day).format(dateFormatter) }.getOrDefault(latestPoint.day)}",
                             fontSize = 12.sp,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
@@ -1885,13 +1996,13 @@ private fun PriceHistoryDetailDialog(
                         ) {
                             HistoryMetricTile(
                                 modifier = Modifier.weight(1f),
-                                title = "Höchstwert",
+                                title = "Höchstwert".localized(),
                                 value = formatEuro(highestPoint.value),
                                 supportingText = formatMetricDate(highestPoint.day, dateFormatter)
                             )
                             HistoryMetricTile(
                                 modifier = Modifier.weight(1f),
-                                title = "Tiefstwert",
+                                title = "Tiefstwert".localized(),
                                 value = formatEuro(lowestPoint.value),
                                 supportingText = formatMetricDate(lowestPoint.day, dateFormatter)
                             )
@@ -1964,7 +2075,11 @@ private fun PriceHistoryChart(
     val labelColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f)
 
     Canvas(modifier = modifier.semantics {
-        contentDescription = "Preisentwicklung der Sammlung mit Preisachse in Euro und Datumsachse"
+        contentDescription = if (AppCurrencyState.current == AppCurrency.USD) {
+            "Preisentwicklung der Sammlung mit Preisachse in US-Dollar und Datumsachse".localized()
+        } else {
+            "Preisentwicklung der Sammlung mit Preisachse in Euro und Datumsachse".localized()
+        }
     }) {
         if (points.isEmpty()) return@Canvas
 
@@ -2040,8 +2155,12 @@ private fun PriceHistoryChart(
         }
 
         // X-Achse: Zeitabstände werden anhand der tatsächlichen Kalendertage positioniert.
-        val datePattern = if (daySpan > 180L) "dd.MM.yy" else "dd.MM."
-        val dateFormatter = DateTimeFormatter.ofPattern(datePattern, Locale.GERMANY)
+        val datePattern = if (AppLanguageState.current == AppLanguage.GERMAN) {
+            if (daySpan > 180L) "dd.MM.yy" else "dd.MM."
+        } else {
+            if (daySpan > 180L) "MMM yy" else "MMM d"
+        }
+        val dateFormatter = DateTimeFormatter.ofPattern(datePattern, appFormattingLocale())
         labelPaint.textAlign = android.graphics.Paint.Align.CENTER
         val xLabelY = size.height - 4.dp.toPx()
         xTickDates.forEachIndexed { index, date ->
@@ -2133,11 +2252,7 @@ private fun formatPriceAxisLabel(value: Double, step: Double): String {
         step >= 0.1 -> 1
         else -> 2
     }
-    val formatter = NumberFormat.getNumberInstance(Locale.GERMANY).apply {
-        minimumFractionDigits = 0
-        maximumFractionDigits = decimals
-    }
-    return "${formatter.format(value)} €"
+    return AppCurrencyState.formatAxis(value, decimals)
 }
 
 /**
@@ -2174,7 +2289,7 @@ private fun AnimatedCountText(
                             }
                     )
         },
-        label = "CollectionCountAnimation"
+        label = "CollectionCountAnimation".localized()
     ) { animatedValue ->
         Text(
             text = animatedValue,
@@ -2192,7 +2307,9 @@ private fun AnimatedCountText(
 fun SettingsMenuScreen(
     onBackClick: () -> Unit,
     onBackupClick: () -> Unit,
-    onAppearanceClick: () -> Unit
+    onAppearanceClick: () -> Unit,
+    onLanguageClick: () -> Unit,
+    onCurrencyClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -2213,11 +2330,11 @@ fun SettingsMenuScreen(
                 OutlinedIconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Zurück"
+                        contentDescription = "Zurück".localized()
                     )
                 }
                 Text(
-                    text = "Einstellungen",
+                    text = "Einstellungen".localized(),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold
                 )
@@ -2229,17 +2346,33 @@ fun SettingsMenuScreen(
             ) {
                 Column {
                     SettingsMenuItem(
-                        title = "Backup & Wiederherstellung",
-                        description = "Sammlung und Preise sichern und wiederherstellen",
+                        title = "Backup & Wiederherstellung".localized(),
+                        description = "Sammlung und Preise sichern und wiederherstellen".localized(),
                         onClick = onBackupClick
                     )
 
                     HorizontalDivider()
 
                     SettingsMenuItem(
-                        title = "Darstellung",
-                        description = "Helles oder dunkles Design festlegen",
+                        title = "Darstellung".localized(),
+                        description = "Helles oder dunkles Design festlegen".localized(),
                         onClick = onAppearanceClick
+                    )
+
+                    HorizontalDivider()
+
+                    SettingsMenuItem(
+                        title = "Sprache".localized(),
+                        description = "App-Sprache Deutsch oder Englisch festlegen".localized(),
+                        onClick = onLanguageClick
+                    )
+
+                    HorizontalDivider()
+
+                    SettingsMenuItem(
+                        title = "Währung".localized(),
+                        description = "Anzeigewährung für Kartenpreise auswählen".localized(),
+                        onClick = onCurrencyClick
                     )
                 }
             }
@@ -2253,7 +2386,7 @@ fun SettingsMenuScreen(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = "Pkmn Scanner",
+                text = "Pkmn Scanner".localized(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -2287,11 +2420,11 @@ private fun AppearanceSettingsScreen(
             OutlinedIconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Zurück"
+                    contentDescription = "Zurück".localized()
                 )
             }
             Text(
-                text = "Darstellung",
+                text = "Darstellung".localized(),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
@@ -2303,12 +2436,12 @@ private fun AppearanceSettingsScreen(
         ) {
             Column(modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    text = "Farbschema",
+                    text = "Farbschema".localized(),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Legt fest, ob Pkmn Scanner hell oder dunkel dargestellt wird.",
+                    text = "Legt fest, ob Pkmn Scanner hell oder dunkel dargestellt wird.".localized(),
                     modifier = Modifier.padding(horizontal = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -2317,23 +2450,96 @@ private fun AppearanceSettingsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 ThemeModeOption(
-                    title = "Systemeinstellung",
-                    description = "Passt sich dem Design deines Geräts an.",
+                    title = "Systemeinstellung".localized(),
+                    description = "Passt sich dem Design deines Geräts an.".localized(),
                     selected = themeMode == AppThemeMode.SYSTEM,
                     onClick = { onThemeModeChange(AppThemeMode.SYSTEM) }
                 )
                 ThemeModeOption(
-                    title = "Hell",
-                    description = "Verwendet immer das helle Design.",
+                    title = "Hell".localized(),
+                    description = "Verwendet immer das helle Design.".localized(),
                     selected = themeMode == AppThemeMode.LIGHT,
                     onClick = { onThemeModeChange(AppThemeMode.LIGHT) }
                 )
                 ThemeModeOption(
-                    title = "Dunkel",
-                    description = "Verwendet immer das dunkle Design.",
+                    title = "Dunkel".localized(),
+                    description = "Verwendet immer das dunkle Design.".localized(),
                     selected = themeMode == AppThemeMode.DARK,
                     onClick = { onThemeModeChange(AppThemeMode.DARK) }
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageSettingsScreen(
+    appLanguage: AppLanguage,
+    onLanguageChange: (AppLanguage) -> Unit,
+    onBackClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedIconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Zurück".localized()
+                )
+            }
+            Text(
+                text = "Sprache".localized(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = "App-Sprache".localized(),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "Die ausgewählte Sprache wird sofort für die gesamte App übernommen.".localized(),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                AppLanguage.values().forEach { language ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onLanguageChange(language) }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = language.displayName,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (appLanguage == language) FontWeight.SemiBold else FontWeight.Normal
+                        )
+                        RadioButton(
+                            selected = appLanguage == language,
+                            onClick = { onLanguageChange(language) }
+                        )
+                    }
+                }
             }
         }
     }
@@ -2372,6 +2578,121 @@ private fun ThemeModeOption(
             selected = selected,
             onClick = onClick
         )
+    }
+}
+
+@Composable
+private fun CurrencySettingsScreen(
+    appCurrency: AppCurrency,
+    onCurrencyChange: (AppCurrency) -> Unit,
+    exchangeRate: Double?,
+    rateDay: String?,
+    onBackClick: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            OutlinedIconButton(onClick = onBackClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Zurück".localized()
+                )
+            }
+            Text(
+                text = "Währung".localized(),
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp)
+        ) {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = "Anzeigewährung".localized(),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "Alle Kartenpreise und Sammlungswerte werden in der ausgewählten Währung angezeigt.".localized(),
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                AppCurrency.values().forEach { currency ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(enabled = currency != AppCurrency.USD || (exchangeRate != null && exchangeRate > 0.0)) {
+                                onCurrencyChange(currency)
+                            }
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = when (currency) {
+                                AppCurrency.EUR -> "Euro (€)"
+                                AppCurrency.USD -> if (AppLanguageState.current == AppLanguage.GERMAN) "US-Dollar ($)" else "US Dollar ($)"
+                            },
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        RadioButton(
+                            selected = appCurrency == currency,
+                            enabled = currency != AppCurrency.USD || (exchangeRate != null && exchangeRate > 0.0),
+                            onClick = { onCurrencyChange(currency) }
+                        )
+                    }
+                }
+            }
+        }
+
+        if (exchangeRate == null || exchangeRate <= 0.0) {
+            Text(
+                text = "US-Dollar sind verfügbar, sobald ein aktueller oder gespeicherter Wechselkurs geladen wurde.".localized(),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        if (appCurrency == AppCurrency.USD) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Wechselkurs".localized(),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = if (rateDay != null && exchangeRate != null && exchangeRate > 0.0) {
+                            "1 € = ${String.format(if (AppLanguageState.current == AppLanguage.GERMAN) Locale.GERMANY else Locale.US, "%.4f", exchangeRate)} $ · $rateDay"
+                        } else {
+                            "Kein Wechselkurs verfügbar. Bitte verbinde dich mit dem Internet, um US-Dollar zu aktivieren.".localized()
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        text = "Die Wechselkurse werden täglich über CardCorpus bezogen (Quelle: Europäische Zentralbank).".localized(),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -2421,7 +2742,7 @@ private fun SettingsMenuItem(
         }
 
         Text(
-            text = if (enabled) "›" else "Demnächst",
+            text = if (enabled) "›" else "Demnächst".localized(),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurface.copy(
                 alpha = if (enabled) 0.7f else 0.4f
@@ -2457,7 +2778,7 @@ fun PlaceholderScreen(title: String) {
             )
 
             Text(
-                text = "Diese Funktion wird noch entwickelt.",
+                text = "Diese Funktion wird noch entwickelt.".localized(),
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             )
         }
@@ -2714,7 +3035,7 @@ fun CameraIcon() {
 @Composable
 fun SettingsIcon() {
     Text(
-        text = "⚙",
+        text = "⚙".localized(),
         fontSize = 32.sp,
         color = MaterialTheme.colorScheme.onSurface
     )
@@ -2724,7 +3045,7 @@ fun SettingsIcon() {
 fun ProfilesIcon() {
     Icon(
         imageVector = Icons.Default.People,
-        contentDescription = "Profile",
+        contentDescription = "Profile".localized(),
         tint = MaterialTheme.colorScheme.onSurface
     )
 }

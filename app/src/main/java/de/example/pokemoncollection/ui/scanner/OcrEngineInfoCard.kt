@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -17,28 +19,28 @@ fun OcrEngineInfoCard(
     val engineName = if (isPaddleOcr) "PaddleOCR" else "ML Kit"
     val advantages = if (isPaddleOcr) {
         listOf(
-            "Erkennt die unterstützten Schriftsysteme automatisch.",
-            "Keine manuelle Auswahl der Kartensprache erforderlich.",
-            "In bisherigen Kartentests zeigte das Modell gute Erkennungsergebnisse."
+            "Erkennt die unterstützten Schriftsysteme automatisch.".localized(),
+            "Keine manuelle Auswahl der Kartensprache erforderlich.".localized(),
+            "In bisherigen Kartentests zeigte das Modell gute Erkennungsergebnisse.".localized()
         )
     } else {
         listOf(
-            "Unterstützt lateinische, japanische, koreanische und chinesische Schrift.",
-            "Die Sprache kann bei Bedarf manuell ausgewählt werden.",
-            "Auch bei Koreanisch kann die Texterkennung eingesetzt werden."
+            "Unterstützt lateinische, japanische, koreanische und chinesische Schrift.".localized(),
+            "Die Sprache kann bei Bedarf manuell ausgewählt werden.".localized(),
+            "Auch bei Koreanisch kann die Texterkennung eingesetzt werden.".localized()
         )
     }
     val disadvantages = if (isPaddleOcr) {
         listOf(
-            "Das aktuell verwendete Modell unterstützt kein Koreanisch.",
-            "Deutsch und Englisch werden nicht direkt durch PaddleOCR unterschieden; die zusätzliche Spracherkennung kann uneindeutig sein.",
-            "Die Erkennungsqualität hängt von Bildqualität, Ausrichtung und Lesbarkeit der Karte ab."
+            "Das aktuell verwendete Modell unterstützt kein Koreanisch.".localized(),
+            "Deutsch und Englisch werden nicht direkt durch PaddleOCR unterschieden; die zusätzliche Spracherkennung kann uneindeutig sein.".localized(),
+            "Die Erkennungsqualität hängt von Bildqualität, Ausrichtung und Lesbarkeit der Karte ab.".localized()
         )
     } else {
         listOf(
-            "Bei automatischer Erkennung werden mehrere Schriftsysteme geprüft. Das benötigt zusätzliche Rechenleistung und kann länger dauern.",
-            "Die automatische Unterscheidung zwischen Deutsch und Englisch ist nicht immer eindeutig.",
-            "Eine manuelle Sprachauswahl kann bei uneindeutigen Ergebnissen helfen."
+            "Bei automatischer Erkennung werden mehrere Schriftsysteme geprüft. Das benötigt zusätzliche Rechenleistung und kann länger dauern.".localized(),
+            "Die automatische Unterscheidung zwischen Deutsch und Englisch ist nicht immer eindeutig.".localized(),
+            "Eine manuelle Sprachauswahl kann bei uneindeutigen Ergebnissen helfen.".localized()
         )
     }
     val description = buildString {
@@ -47,19 +49,19 @@ fun OcrEngineInfoCard(
         appendLine()
         appendLine("Nachteile")
         disadvantages.forEach { appendLine("• $it") }
-    }.trim()
+    }.trim().localized()
 
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Erkennungsmodell: $engineName",
+            text = "Erkennungsmodell: $engineName".localized(),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodyMedium
         )
         InfoIconButton(
-            title = "$engineName – Informationen",
+            title = "$engineName – Informationen".localized(),
             description = description
         )
     }

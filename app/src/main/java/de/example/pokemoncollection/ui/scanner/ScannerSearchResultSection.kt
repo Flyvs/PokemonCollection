@@ -1,5 +1,8 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+import de.example.pokemoncollection.localizedDisplayName
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +67,7 @@ fun ScannerSearchResultsSection(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = message,
+                        text = message.localized(),
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.bodyMedium
                     )
@@ -84,7 +87,7 @@ fun ScannerSearchResultsSection(
             )
 
             Text(
-                text = "Abgleich im erkannten Sprachkatalog …",
+                text = "Abgleich im erkannten Sprachkatalog …".localized(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -95,7 +98,7 @@ fun ScannerSearchResultsSection(
 
     if (showOcrCandidates && state.candidates.isNotEmpty()) {
         CandidateResultList(
-            title = "Mögliche Treffer",
+            title = "Mögliche Treffer".localized(),
             candidates = state.candidates,
             onCandidateClick = onCandidateClick,
             onAddCandidate = onAddCandidate,
@@ -107,7 +110,7 @@ fun ScannerSearchResultsSection(
     }
 
     Text(
-        text = "Manuelle Suche",
+        text = "Manuelle Suche".localized(),
         style = MaterialTheme.typography.titleMedium
     )
 
@@ -117,10 +120,10 @@ fun ScannerSearchResultsSection(
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
         label = {
-            Text("Name, Nummer oder Set-ID")
+            Text("Name, Nummer oder Set-ID".localized())
         },
         placeholder = {
-            Text("z. B. Pikachu, 025/198")
+            Text("z. B. Pikachu, 025/198".localized())
         }
     )
 
@@ -141,7 +144,7 @@ fun ScannerSearchResultsSection(
         ) {
             Text(
                 text = state.selectedManualSet?.let(::manualSetLabel)
-                    ?: "Alle Sets / Sprachen",
+                    ?: "Alle Sets / Sprachen".localized(),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -153,7 +156,7 @@ fun ScannerSearchResultsSection(
                     onManualSetSelected(null)
                 }
             ) {
-                Text("Zurücksetzen")
+                Text("Zurücksetzen".localized())
             }
         }
     }
@@ -168,9 +171,9 @@ fun ScannerSearchResultsSection(
     ) {
         Text(
             if (state.isManualSearching) {
-                "Suche läuft ..."
+                "Suche läuft ...".localized()
             } else {
-                "Karten durchsuchen"
+                "Karten durchsuchen".localized()
             }
         )
     }
@@ -188,9 +191,9 @@ fun ScannerSearchResultsSection(
 
             Text(
                 text = if (state.selectedManualSet == null) {
-                    "Suche in allen Sprachen …"
+                    "Suche in allen Sprachen …".localized()
                 } else {
-                    "Suche im Set …"
+                    "Suche im Set …".localized()
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -202,7 +205,7 @@ fun ScannerSearchResultsSection(
 
     state.manualSearchMessage?.let { message ->
         Text(
-            text = message,
+            text = message.localized(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -212,7 +215,7 @@ fun ScannerSearchResultsSection(
 
     if (state.manualResults.isNotEmpty()) {
         CandidateResultList(
-            title = "Suchergebnisse",
+            title = "Suchergebnisse".localized(),
             candidates = state.manualResults,
             onCandidateClick = onCandidateClick,
             onAddCandidate = onAddCandidate,
@@ -244,7 +247,7 @@ fun ScannerSearchResultsSection(
                 showSetPicker = false
             },
             title = {
-                Text("Set auswählen")
+                Text("Set auswählen".localized())
             },
             text = {
                 Column(
@@ -255,18 +258,18 @@ fun ScannerSearchResultsSection(
                         onValueChange = { setFilterQuery = it },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        label = { Text("Set suchen") },
-                        placeholder = { Text("Name, Set-ID oder Setcode") }
+                        label = { Text("Set suchen".localized()) },
+                        placeholder = { Text("Name, Set-ID oder Setcode".localized()) }
                     )
 
                     if (state.isLoadingManualSets) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        Text("Sets werden geladen …")
+                        Text("Sets werden geladen …".localized())
                     }
 
                     state.manualSetLoadMessage?.let { message ->
                         Text(
-                            text = message,
+                            text = message.localized(),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -290,7 +293,7 @@ fun ScannerSearchResultsSection(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Alle Sets und Sprachen",
+                                    text = "Alle Sets und Sprachen".localized(),
                                     style = MaterialTheme.typography.titleSmall
                                 )
                             }
@@ -315,7 +318,7 @@ fun ScannerSearchResultsSection(
                                     style = MaterialTheme.typography.bodyLarge
                                 )
                                 Text(
-                                    text = "${manualCatalogLabel(set.catalog)} · ${set.cardCount} Karten" +
+                                    text = "${manualCatalogLabel(set.catalog)} · ${set.cardCount} Karten".localized() +
                                         (set.code?.let { " · $it" } ?: ""),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -327,7 +330,7 @@ fun ScannerSearchResultsSection(
 
                     if (!state.isLoadingManualSets && filteredSets.isEmpty()) {
                         Text(
-                            text = "Keine passenden Sets gefunden.",
+                            text = "Keine passenden Sets gefunden.".localized(),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             style = MaterialTheme.typography.bodySmall
                         )
@@ -336,7 +339,7 @@ fun ScannerSearchResultsSection(
             },
             confirmButton = {
                 OutlinedButton(onClick = { showSetPicker = false }) {
-                    Text("Schließen")
+                    Text("Schließen".localized())
                 }
             }
         )
@@ -356,7 +359,7 @@ private fun CandidateResultList(
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Text(
-            text = "$title (${candidates.size})",
+            text = "$title (${candidates.size})".localized(),
             style = MaterialTheme.typography.titleMedium
         )
 
@@ -387,8 +390,8 @@ private fun manualSetLabel(set: CardCorpusSet): String =
     "${set.name.ifBlank { set.englishName }} · ${manualCatalogLabel(set.catalog)}"
 
 private fun manualCatalogLabel(catalogId: String): String =
-    CardCorpusCatalog.entries.firstOrNull { it.id == catalogId }?.displayName
-        ?: catalogId
+    CardCorpusCatalog.entries.firstOrNull { it.id == catalogId }?.displayName?.localized()
+        ?: catalogId.localized()
 
 @Composable
 private fun ScannerCandidateResultRow(
@@ -423,7 +426,7 @@ private fun ScannerCandidateResultRow(
                 if (imageUrl != null) {
                     AsyncImage(
                         model = imageUrl,
-                        contentDescription = "Kartenbild von ${candidate.card.name}",
+                        contentDescription = "Kartenbild von ${candidate.card.name}".localized(),
                         modifier = Modifier
                             .size(
                                 width = 64.dp,
@@ -445,7 +448,7 @@ private fun ScannerCandidateResultRow(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "Kein Bild",
+                                text = "Kein Bild".localized(),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -458,7 +461,7 @@ private fun ScannerCandidateResultRow(
                     verticalArrangement = Arrangement.spacedBy(3.dp)
                 ) {
                     Text(
-                        text = candidate.card.name,
+                        text = localizedDisplayName(candidate.card.name, candidate.card.englishName),
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -467,7 +470,7 @@ private fun ScannerCandidateResultRow(
                     Text(
                         text = candidate.card.number?.printed
                             ?: candidate.card.number?.short
-                            ?: "Nummer unbekannt",
+                            ?: "Nummer unbekannt".localized(),
                         style = MaterialTheme.typography.bodyMedium
                     )
 
@@ -505,7 +508,7 @@ private fun ScannerCandidateResultRow(
                     onClick = onClick,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Details")
+                    Text("Details".localized())
                 }
 
                 AppButton(
@@ -513,7 +516,7 @@ private fun ScannerCandidateResultRow(
                     enabled = canAdd,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Zur Warteschlange")
+                    Text("Zur Warteschlange".localized())
                 }
             }
         }

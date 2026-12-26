@@ -13,6 +13,10 @@ interface CardCorpusPriceApi {
         @Query("sets", encoded = true) setIds: String
     ): JsonObject
 
+    /** Latest daily exchange rates, published against EUR. */
+    @GET("rates.json")
+    suspend fun getExchangeRates(): JsonObject
+
     @GET("history/{setId}/{cardId}.json")
     suspend fun getCardHistory(
         @Path(value = "setId", encoded = true) setId: String,

@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.scanner
 
+import de.example.pokemoncollection.localized
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,7 +83,7 @@ fun ScannerQueueOverlay(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Warteschlange (${state.queuedCardCount}/$SCAN_QUEUE_LIMIT)",
+                        text = "Warteschlange (${state.queuedCardCount}/$SCAN_QUEUE_LIMIT)".localized(),
                         style = MaterialTheme.typography.titleSmall
                     )
                 }
@@ -92,7 +94,7 @@ fun ScannerQueueOverlay(
                         enabled = !state.isCommitting,
                         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Text("Leeren")
+                        Text("Leeren".localized())
                     }
                 }
 
@@ -103,9 +105,9 @@ fun ScannerQueueOverlay(
                         Icons.Default.ExpandMore
                     },
                     contentDescription = if (expanded) {
-                        "Warteschlange einklappen"
+                        "Warteschlange einklappen".localized()
                     } else {
-                        "Warteschlange ausklappen"
+                        "Warteschlange ausklappen".localized()
                     }
                 )
             }
@@ -118,7 +120,7 @@ fun ScannerQueueOverlay(
             ) {
                 if (state.queue.isEmpty()) {
                     Text(
-                        text = "Warteschlange leer.",
+                        text = "Warteschlange leer.".localized(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -152,7 +154,7 @@ fun ScannerQueueOverlay(
                     }
                     ?.let { message ->
                         Text(
-                            text = message,
+                            text = message.localized(),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (
                                 message.startsWith("Die Karten konnten") ||
@@ -178,9 +180,9 @@ fun ScannerQueueOverlay(
                             color = MaterialTheme.colorScheme.onPrimary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Wird hinzugefügt ...")
+                        Text("Wird hinzugefügt ...".localized())
                     } else {
-                        Text("Alle zur Sammlung hinzufügen")
+                        Text("Alle zur Sammlung hinzufügen".localized())
                     }
                 }
             }
@@ -190,7 +192,7 @@ fun ScannerQueueOverlay(
     itemPendingRemoval?.let { item ->
         AlertDialog(
             onDismissRequest = { itemPendingRemoval = null },
-            title = { Text("Karte aus der Warteschlange entfernen?") },
+            title = { Text("Karte aus der Warteschlange entfernen?".localized()) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedButton(
@@ -200,7 +202,7 @@ fun ScannerQueueOverlay(
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Ein Exemplar entfernen")
+                        Text("Ein Exemplar entfernen".localized())
                     }
 
                     if (item.entry.quantity > 1) {
@@ -211,14 +213,14 @@ fun ScannerQueueOverlay(
                             },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Alle ${item.entry.quantity} Exemplare entfernen")
+                            Text("Alle ${item.entry.quantity} Exemplare entfernen".localized())
                         }
                     }
                 }
             },
             confirmButton = {
                 OutlinedButton(onClick = { itemPendingRemoval = null }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -227,10 +229,10 @@ fun ScannerQueueOverlay(
     if (showClearQueueConfirmation) {
         AlertDialog(
             onDismissRequest = { showClearQueueConfirmation = false },
-            title = { Text("Warteschlange leeren?") },
+            title = { Text("Warteschlange leeren?".localized()) },
             text = {
                 Text(
-                    "Alle ${state.queuedCardCount} Karten aus der Warteschlange entfernen?"
+                    "Alle ${state.queuedCardCount} Karten aus der Warteschlange entfernen?".localized()
                 )
             },
             confirmButton = {
@@ -241,12 +243,12 @@ fun ScannerQueueOverlay(
                     },
                     enabled = !state.isCommitting
                 ) {
-                    Text("Alle Karten löschen")
+                    Text("Alle Karten löschen".localized())
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { showClearQueueConfirmation = false }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -295,7 +297,7 @@ private fun QueueImageCard(
                     )
                 } else {
                     Text(
-                        text = "Kein Bild",
+                        text = "Kein Bild".localized(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -321,7 +323,7 @@ private fun QueueImageCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Ein Exemplar aus der Warteschlange entfernen",
+                        contentDescription = "Ein Exemplar aus der Warteschlange entfernen".localized(),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(17.dp)
                     )
@@ -338,7 +340,7 @@ private fun QueueImageCard(
                 color = MaterialTheme.colorScheme.primary
             ) {
                 Text(
-                    text = "×${item.entry.quantity}",
+                    text = "×${item.entry.quantity}".localized(),
                     modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
                     color = MaterialTheme.colorScheme.onPrimary,
                     style = MaterialTheme.typography.labelMedium

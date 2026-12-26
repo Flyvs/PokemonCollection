@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.profiles
 
+import de.example.pokemoncollection.localized
+
 import android.Manifest
 import android.bluetooth.BluetoothManager
 import android.content.Context
@@ -110,7 +112,7 @@ fun ProfileManagementScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Profile",
+                text = "Profile".localized(),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
@@ -140,12 +142,12 @@ fun ProfileManagementScreen(
             onClick = { showCreateDialog = true },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text("Neues Profil erstellen")
+            Text("Neues Profil erstellen".localized())
         }
 
         uiState.message?.takeIf { uiState.messageIsError }?.let { message ->
             Text(
-                text = message,
+                text = message.localized(),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -159,7 +161,7 @@ fun ProfileManagementScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Profil übertragen",
+                    text = "Profil übertragen".localized(),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
@@ -177,7 +179,7 @@ fun ProfileManagementScreen(
                     modifier = Modifier.weight(1f),
                     enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
                 ) {
-                    Text("Profil senden")
+                    Text("Profil senden".localized())
                 }
                 OutlinedButton(
                     onClick = {
@@ -186,13 +188,13 @@ fun ProfileManagementScreen(
                     modifier = Modifier.weight(1f),
                     enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
                 ) {
-                    Text("Profil empfangen")
+                    Text("Profil empfangen".localized())
                 }
             }
 
             permissionMessage?.let { message ->
                 Text(
-                    text = message,
+                    text = message.localized(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -202,13 +204,13 @@ fun ProfileManagementScreen(
                 ?.takeUnless { it.contains("importiert.") || it.contains("erfolgreich gesendet.") || it == "Übertragung beendet." }
                 ?.let { message ->
                     Text(
-                        text = message,
+                        text = message.localized(),
                         style = MaterialTheme.typography.bodyMedium
                     )
                 }
             nearbyState.errorMessage?.let { message ->
                 Text(
-                    text = message,
+                    text = message.localized(),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -226,10 +228,10 @@ fun ProfileManagementScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(
-                            text = "Verbindung mit ${nearbyState.connectedDeviceName ?: "anderem Gerät"}",
+                            text = "Verbindung mit ${nearbyState.connectedDeviceName ?: "anderem Gerät"}".localized(),
                             fontWeight = FontWeight.SemiBold
                         )
-                        Text("Code auf beiden Geräten vergleichen:")
+                        Text("Code auf beiden Geräten vergleichen:".localized())
                         Text(
                             text = nearbyState.authenticationDigits ?: "------",
                             style = MaterialTheme.typography.headlineMedium,
@@ -240,13 +242,13 @@ fun ProfileManagementScreen(
                                 onClick = profilesViewModel::acceptNearbyConnection,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Code stimmt")
+                                Text("Code stimmt".localized())
                             }
                             OutlinedButton(
                                 onClick = profilesViewModel::rejectNearbyConnection,
                                 modifier = Modifier.weight(1f)
                             ) {
-                                Text("Ablehnen")
+                                Text("Ablehnen".localized())
                             }
                         }
                     }
@@ -268,7 +270,7 @@ fun ProfileManagementScreen(
 
             if (nearbyState.discoveredDevices.isNotEmpty()) {
                 Text(
-                    text = "Gefundene Geräte",
+                    text = "Gefundene Geräte".localized(),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -286,7 +288,7 @@ fun ProfileManagementScreen(
                     onClick = profilesViewModel::stopNearbyTransfer,
                     modifier = Modifier.align(Alignment.End)
                 ) {
-                    Text("Übertragung beenden")
+                    Text("Übertragung beenden".localized())
                 }
             }
 
@@ -295,9 +297,9 @@ fun ProfileManagementScreen(
 
     if (showCreateDialog) {
         ProfileNameDialog(
-            title = "Neues Profil",
+            title = "Neues Profil".localized(),
             initialName = "",
-            confirmLabel = "Erstellen",
+            confirmLabel = "Erstellen".localized(),
             onDismiss = { showCreateDialog = false },
             onConfirm = { name ->
                 profilesViewModel.createProfile(name)
@@ -308,9 +310,9 @@ fun ProfileManagementScreen(
 
     editingProfile?.let { profile ->
         ProfileNameDialog(
-            title = "Profil umbenennen",
+            title = "Profil umbenennen".localized(),
             initialName = profile.name,
-            confirmLabel = "Speichern",
+            confirmLabel = "Speichern".localized(),
             onDismiss = { editingProfile = null },
             onConfirm = { name ->
                 profilesViewModel.renameProfile(profile.profileId, name)
@@ -322,10 +324,10 @@ fun ProfileManagementScreen(
     deletingProfile?.let { profile ->
         AlertDialog(
             onDismissRequest = { deletingProfile = null },
-            title = { Text("Profil löschen?") },
+            title = { Text("Profil löschen?".localized()) },
             text = {
                 Text(
-                    "Das Profil '${profile.name}' und alle darin gespeicherten Karten werden endgültig gelöscht."
+                    "Das Profil '${profile.name}' und alle darin gespeicherten Karten werden endgültig gelöscht.".localized()
                 )
             },
             confirmButton = {
@@ -339,12 +341,12 @@ fun ProfileManagementScreen(
                         deletingProfile = null
                     }
                 ) {
-                    Text("Löschen", color = MaterialTheme.colorScheme.error)
+                    Text("Löschen".localized(), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 OutlinedButton(onClick = { deletingProfile = null }) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )
@@ -385,14 +387,14 @@ private fun ProfileCard(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "${profile.totalCardCount} Karten · ${profile.uniqueCardCount} verschiedene Einträge",
+                        text = "${profile.totalCardCount} Karten · ${profile.uniqueCardCount} verschiedene Einträge".localized(),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
                 if (isActive) {
                     Text(
-                        text = "Aktiv",
+                        text = "Aktiv".localized(),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.labelMedium
@@ -411,7 +413,7 @@ private fun ProfileCard(
                         modifier = Modifier.weight(1f),
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 10.dp)
                     ) {
-                        Text("Aktivieren", maxLines = 1, softWrap = false)
+                        Text("Aktivieren".localized(), maxLines = 1, softWrap = false)
                     }
                 }
                 OutlinedButton(
@@ -419,7 +421,7 @@ private fun ProfileCard(
                     modifier = Modifier.weight(1f),
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 10.dp)
                 ) {
-                    Text("Umbenennen", maxLines = 1, softWrap = false)
+                    Text("Umbenennen".localized(), maxLines = 1, softWrap = false)
                 }
                 if (canDelete && !isActive) {
                     de.example.pokemoncollection.ui.common.OutlinedIconButton(
@@ -428,7 +430,7 @@ private fun ProfileCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription = "Profil löschen",
+                            contentDescription = "Profil löschen".localized(),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -461,7 +463,7 @@ private fun NearbyDeviceRow(
                 fontWeight = FontWeight.Medium
             )
             Text(
-                text = "Verbinden ›",
+                text = "Verbinden ›".localized(),
                 color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge
             )
@@ -487,7 +489,7 @@ private fun ProfileNameDialog(
                 value = name,
                 onValueChange = { name = it },
                 singleLine = true,
-                label = { Text("Profilname") }
+                label = { Text("Profilname".localized()) }
             )
         },
         confirmButton = {
@@ -500,7 +502,7 @@ private fun ProfileNameDialog(
         },
         dismissButton = {
             OutlinedButton(onClick = onDismiss) {
-                Text("Abbrechen")
+                Text("Abbrechen".localized())
             }
         }
     )

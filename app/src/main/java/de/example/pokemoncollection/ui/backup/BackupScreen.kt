@@ -1,5 +1,7 @@
 package de.example.pokemoncollection.ui.backup
 
+import de.example.pokemoncollection.localized
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -82,12 +84,12 @@ fun BackupScreen(
             OutlinedIconButton(onClick = onBackClick) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Zurück"
+                    contentDescription = "Zurück".localized()
                 )
             }
 
             Text(
-                text = "Backup & Wiederherstellung",
+                text = "Backup & Wiederherstellung".localized(),
                 style = MaterialTheme.typography.headlineSmall
             )
         }
@@ -98,7 +100,7 @@ fun BackupScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Manuelles Backup",
+                    text = "Manuelles Backup".localized(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -109,7 +111,7 @@ fun BackupScreen(
                     enabled = !uiState.isBusy,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Backup erstellen")
+                    Text("Backup erstellen".localized())
                 }
             }
         }
@@ -124,24 +126,25 @@ fun BackupScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Automatische Backups",
+                        text = "Automatische Backups".localized(),
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.titleMedium
                     )
                     InfoIconButton(
-                        title = "Automatische Backups",
-                        description = "Das erste Backup wird nach Ablauf des gewählten Intervalls erstellt. Bei Erreichen des Limits ersetzt das älteste automatische Backup. Die Sicherung läuft, solange Android den App-Prozess aktiv hält; Energiesparmodi können sie verzögern. Nach einem App-Neustart wird sie fortgesetzt."
+                        title = "Automatische Backups".localized(),
+                        description = "Das erste Backup wird nach Ablauf des gewählten Intervalls erstellt. Bei Erreichen des Limits ersetzt das älteste automatische Backup. Die Sicherung läuft, solange Android den App-Prozess aktiv hält; Energiesparmodi können sie verzögern. Nach einem App-Neustart wird sie fortgesetzt.".localized()
                     )
                 }
 
                 Text(
-                    text = "Speicherort",
+                    text = "Speicherort".localized(),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Text(
                     text = uiState.autoBackupSettings.directoryName?.let {
-                        "Ordner: $it"
-                    } ?: "Kein Speicherort gewählt",
+                        val displayName = if (it == "Ausgewählter Ordner") it.localized() else it
+                        "Ordner: $displayName".localized()
+                    } ?: "Kein Speicherort gewählt".localized(),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -152,9 +155,9 @@ fun BackupScreen(
                 ) {
                     Text(
                         if (uiState.autoBackupSettings.directoryUri == null) {
-                            "Ordner wählen"
+                            "Ordner wählen".localized()
                         } else {
-                            "Ordner ändern"
+                            "Ordner ändern".localized()
                         }
                     )
                 }
@@ -165,7 +168,7 @@ fun BackupScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (uiState.autoBackupSettings.isEnabled) "Ein" else "Aus",
+                            text = if (uiState.autoBackupSettings.isEnabled) "Ein".localized() else "Aus".localized(),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -179,7 +182,7 @@ fun BackupScreen(
                 }
 
                 Text(
-                    text = "Intervall: ${uiState.autoBackupSettings.intervalMinutes} Min.",
+                    text = "Intervall: ${uiState.autoBackupSettings.intervalMinutes} Min.".localized(),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Slider(
@@ -190,13 +193,13 @@ fun BackupScreen(
                     enabled = !uiState.isBusy
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text("1 Min.", style = MaterialTheme.typography.labelSmall)
+                    Text("1 Min.".localized(), style = MaterialTheme.typography.labelSmall)
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("30 Min.", style = MaterialTheme.typography.labelSmall)
+                    Text("30 Min.".localized(), style = MaterialTheme.typography.labelSmall)
                 }
 
                 Text(
-                    text = "Max. Backups: ${uiState.autoBackupSettings.maxBackups}",
+                    text = "Max. Backups: ${uiState.autoBackupSettings.maxBackups}".localized(),
                     style = MaterialTheme.typography.titleSmall
                 )
                 Slider(
@@ -207,22 +210,29 @@ fun BackupScreen(
                     enabled = !uiState.isBusy
                 )
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    Text("1 Backup", style = MaterialTheme.typography.labelSmall)
+                    Text("1 Backup".localized(), style = MaterialTheme.typography.labelSmall)
                     Spacer(modifier = Modifier.weight(1f))
-                    Text("10 Backups", style = MaterialTheme.typography.labelSmall)
+                    Text("10 Backups".localized(), style = MaterialTheme.typography.labelSmall)
                 }
 
                 val lastBackupAt = uiState.autoBackupSettings.lastBackupAtMillis
                 Text(
                     text = lastBackupAt?.let {
-                        "Letztes Backup: " +
-                            SimpleDateFormat("dd.MM.yyyy, HH:mm", Locale.getDefault()).format(Date(it))
-                    } ?: "Noch kein Backup erstellt",
+                        ("Letztes Backup: " +
+                            SimpleDateFormat(
+                                if (de.example.pokemoncollection.AppLanguageState.current == de.example.pokemoncollection.AppLanguage.GERMAN) {
+                                    "dd.MM.yyyy, HH:mm"
+                                } else {
+                                    "MMM d, yyyy, h:mm a"
+                                },
+                                if (de.example.pokemoncollection.AppLanguageState.current == de.example.pokemoncollection.AppLanguage.GERMAN) Locale.GERMANY else Locale.US
+                            ).format(Date(it))).localized()
+                    } ?: "Noch kein Backup erstellt".localized(),
                     style = MaterialTheme.typography.bodySmall
                 )
                 uiState.autoBackupSettings.lastError?.let { error ->
                     Text(
-                        text = "Fehler: $error",
+                        text = "Fehler: $error".localized(),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall
                     )
@@ -236,7 +246,7 @@ fun BackupScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = "Backup importieren",
+                    text = "Backup importieren".localized(),
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -247,14 +257,14 @@ fun BackupScreen(
                     enabled = !uiState.isBusy,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Backup auswählen")
+                    Text("Backup auswählen".localized())
                 }
             }
         }
 
         uiState.message?.takeIf { uiState.messageIsError }?.let { message ->
             Text(
-                text = message,
+                text = message.localized(),
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodySmall
             )
@@ -269,7 +279,7 @@ fun BackupScreen(
                 CircularProgressIndicator()
 
                 Text(
-                    text = "Vorgang läuft ...",
+                    text = "Vorgang läuft ...".localized(),
                     modifier = Modifier.padding(start = 12.dp)
                 )
             }
@@ -282,16 +292,16 @@ fun BackupScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "Backup-Vorschau",
+                        text = "Backup-Vorschau".localized(),
                         style = MaterialTheme.typography.titleMedium
                     )
 
-                    Text("Erstellt: ${preview.manifest.createdAt}")
-                    Text("Einträge: ${preview.uniqueCardCount}")
-                    Text("Karten gesamt: ${preview.totalCardCount}")
+                    Text("Erstellt: ${preview.manifest.createdAt}".localized())
+                    Text("Einträge: ${preview.uniqueCardCount}".localized())
+                    Text("Karten gesamt: ${preview.totalCardCount}".localized())
 
                     Text(
-                        text = "Importmodus",
+                        text = "Importmodus".localized(),
                         style = MaterialTheme.typography.titleSmall
                     )
 
@@ -305,9 +315,9 @@ fun BackupScreen(
                         )
 
                         Column {
-                            Text("Zusammenführen")
+                            Text("Zusammenführen".localized())
                             Text(
-                                text = "Neue Einträge ergänzen, vorhandene Mengen addieren.",
+                                text = "Neue Einträge ergänzen, vorhandene Mengen addieren.".localized(),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -323,9 +333,9 @@ fun BackupScreen(
                         )
 
                         Column {
-                            Text("Wiederherstellen")
+                            Text("Wiederherstellen".localized())
                             Text(
-                                text = "Ersetzt die aktuelle Sammlung vollständig.",
+                                text = "Ersetzt die aktuelle Sammlung vollständig.".localized(),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -334,10 +344,10 @@ fun BackupScreen(
                     Text(
                         text = when (uiState.importMode) {
                             BackupImportMode.MERGE ->
-                                "Erneuter Import addiert die Mengen erneut."
+                                "Erneuter Import addiert die Mengen erneut.".localized()
 
                             BackupImportMode.RESTORE ->
-                                "Die bisherige Sammlung wird unwiderruflich ersetzt."
+                                "Die bisherige Sammlung wird unwiderruflich ersetzt.".localized()
                         },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
@@ -350,7 +360,7 @@ fun BackupScreen(
                         enabled = !uiState.isBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Importieren")
+                        Text("Importieren".localized())
                     }
 
                     OutlinedButton(
@@ -358,7 +368,7 @@ fun BackupScreen(
                         enabled = !uiState.isBusy,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Abbrechen")
+                        Text("Abbrechen".localized())
                     }
                 }
             }
@@ -377,18 +387,18 @@ fun BackupScreen(
             title = {
                 Text(
                     if (isRestore) {
-                        "Sammlung ersetzen?"
+                        "Sammlung ersetzen?".localized()
                     } else {
-                        "Backup importieren?"
+                        "Backup importieren?".localized()
                     }
                 )
             },
             text = {
                 Text(
                     if (isRestore) {
-                        "Die bisherige Sammlung wird unwiderruflich durch das Backup ersetzt."
+                        "Die bisherige Sammlung wird unwiderruflich durch das Backup ersetzt.".localized()
                     } else {
-                        "Die Kartenmengen werden zur bestehenden Sammlung addiert."
+                        "Die Kartenmengen werden zur bestehenden Sammlung addiert.".localized()
                     }
                 )
             },
@@ -399,7 +409,7 @@ fun BackupScreen(
                         backupViewModel.importBackup()
                     }
                 ) {
-                    Text("Bestätigen")
+                    Text("Bestätigen".localized())
                 }
             },
             dismissButton = {
@@ -408,7 +418,7 @@ fun BackupScreen(
                         showImportConfirmation = false
                     }
                 ) {
-                    Text("Abbrechen")
+                    Text("Abbrechen".localized())
                 }
             }
         )

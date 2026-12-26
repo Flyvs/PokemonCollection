@@ -1321,7 +1321,7 @@ class SetsViewModel(
                             areTrainerCardSubtypesLoaded = true,
                             isLoadingTrainerCardSubtypes = false,
                             trainerCardSubtypeError = if (failedSets > 0) {
-                                "$failedSets Set-Textdatei(en) konnten nicht geladen werden; einzelne Unterkategorien können unvollständig sein."
+                                "Set-Textdateien konnten für $failedSets Sets nicht geladen werden; einzelne Unterkategorien können unvollständig sein."
                             } else {
                                 null
                             }
@@ -1488,7 +1488,7 @@ class SetsViewModel(
                     if (ownedDexes.isEmpty()) {
                         "Die Pokémon in deinem Besitz konnten nicht vollständig ermittelt werden. Bitte erneut versuchen."
                     } else {
-                        "$failedSets Set(s) konnten nicht ausgewertet werden. Die angezeigte Besitzliste kann unvollständig sein."
+                        "$failedSets Sets konnten nicht ausgewertet werden; die angezeigte Besitzliste kann unvollständig sein."
                     }
                 } else {
                     null
