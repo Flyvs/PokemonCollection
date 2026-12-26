@@ -89,7 +89,7 @@ class ProfilesViewModel(application: Application) : AndroidViewModel(application
         profileId: String,
         onSuccess: () -> Unit = {}
     ) {
-        runProfileOperation(onSuccess = onSuccess) {
+        runProfileOperation(onSuccess = onSuccess, showSuccessFeedback = false) {
             profileRepository.setActiveProfile(profileId)
         }
     }
@@ -105,13 +105,14 @@ class ProfilesViewModel(application: Application) : AndroidViewModel(application
 
     private fun runProfileOperation(
         onSuccess: () -> Unit = {},
+        showSuccessFeedback: Boolean = true,
         operation: suspend () -> Unit
     ) {
         viewModelScope.launch {
             try {
                 operation()
                 _operationMessage.value = null to false
-                AppFeedback.showSuccess()
+                if (showSuccessFeedback) AppFeedback.showSuccess()
                 onSuccess()
             } catch (exception: CancellationException) {
                 throw exception
@@ -122,9 +123,9 @@ class ProfilesViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun startSending() {
+    fun startSending(profileId: String) {
         _operationMessage.value = null to false
-        nearbyManager.startSending(profileRepository.activeProfileId.value)
+        nearbyManager.startSending(profileId)
     }
 
     fun startSendingWishlist(wishlistId: String) {

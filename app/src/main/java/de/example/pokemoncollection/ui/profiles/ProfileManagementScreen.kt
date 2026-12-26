@@ -25,13 +25,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import de.example.pokemoncollection.ui.common.OutlinedIconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -126,6 +130,8 @@ fun ProfileManagementScreen(
                 ProfileCard(
                     profile = profile,
                     isActive = profile.profileId == uiState.activeProfileId,
+                    onSend = { startNearbyAction { profilesViewModel.startSending(profile.profileId) } },
+                    canSend = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring,
                     onActivate = {
                         profilesViewModel.activateProfile(profile.profileId) {
                             onProfileContextChanged()
@@ -161,35 +167,19 @@ fun ProfileManagementScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Profil übertragen".localized(),
+                    text = "Profil empfangen".localized(),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold
                 )
             }
 
-            Row(
+            OutlinedButton(
+                onClick = { startNearbyAction { profilesViewModel.startReceiving() } },
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
             ) {
-                AppButton(
-                    onClick = {
-                        startNearbyAction { profilesViewModel.startSending() }
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
-                ) {
-                    Text("Profil senden".localized())
-                }
-                OutlinedButton(
-                    onClick = {
-                        startNearbyAction { profilesViewModel.startReceiving() }
-                    },
-                    modifier = Modifier.weight(1f),
-                    enabled = !nearbyState.isActive && !nearbyState.isConnecting && !nearbyState.isTransferring
-                ) {
-                    Text("Profil empfangen".localized())
-                }
+                Text("Empfangen".localized())
             }
 
             permissionMessage?.let { message ->
@@ -357,6 +347,8 @@ fun ProfileManagementScreen(
 private fun ProfileCard(
     profile: ProfileSummary,
     isActive: Boolean,
+    onSend: () -> Unit,
+    canSend: Boolean,
     onActivate: () -> Unit,
     onRename: () -> Unit,
     onDelete: () -> Unit,
@@ -404,30 +396,31 @@ private fun ProfileCard(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (!isActive) {
-                    AppButton(
-                        onClick = onActivate,
-                        modifier = Modifier.weight(1f),
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                    ) {
-                        Text("Aktivieren".localized(), maxLines = 1, softWrap = false)
+                    OutlinedIconButton(onClick = onActivate, modifier = Modifier.weight(1f)) {
+                        Icon(
+                            imageVector = Icons.Default.Check,
+                            contentDescription = "Profil aktivieren".localized()
+                        )
                     }
                 }
-                OutlinedButton(
-                    onClick = onRename,
-                    modifier = Modifier.weight(1f),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                ) {
-                    Text("Umbenennen".localized(), maxLines = 1, softWrap = false)
+                OutlinedIconButton(onClick = onSend, enabled = canSend, modifier = Modifier.weight(1f)) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.Send,
+                        contentDescription = "Profil senden".localized()
+                    )
+                }
+                OutlinedIconButton(onClick = onRename, modifier = Modifier.weight(1f)) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Profil umbenennen".localized()
+                    )
                 }
                 if (canDelete && !isActive) {
-                    de.example.pokemoncollection.ui.common.OutlinedIconButton(
-                        onClick = onDelete,
-                        modifier = Modifier.padding(start = 2.dp)
-                    ) {
+                    OutlinedIconButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Profil löschen".localized(),
