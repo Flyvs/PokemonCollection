@@ -340,6 +340,15 @@ fun SetsScreen(
     val wishlists by viewModel.wishlists.collectAsStateWithLifecycle()
     val wishlistMessage by viewModel.wishlistMessage.collectAsStateWithLifecycle()
     val isUpdatingWishlist by viewModel.isUpdatingWishlist.collectAsStateWithLifecycle()
+    var selectedWishlistId by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(wishlists, selectedWishlistId) {
+        if (
+            wishlists.isNotEmpty() &&
+            wishlists.none { it.wishlistId == selectedWishlistId }
+        ) {
+            selectedWishlistId = wishlists.first().wishlistId
+        }
+    }
 
     val activeWishlistCardKey = when {
         uiState.pokemonCardDetail?.card != null -> uiState.pokemonCardDetail?.let { detail ->
@@ -1066,6 +1075,8 @@ fun SetsScreen(
                         },
                         hideCardNumber = false,
                         wishlists = wishlists,
+                        selectedWishlistId = selectedWishlistId,
+                        onSelectedWishlistChange = { selectedWishlistId = it },
                         wishlistMessage = wishlistMessage,
                         wishlistEntries = wishlistCardEntries,
                         isUpdatingWishlist = isUpdatingWishlist,
@@ -1310,6 +1321,8 @@ fun SetsScreen(
                         },
                         hideCardNumber = cardDetailOpenedFromWishlist,
                         wishlists = wishlists,
+                        selectedWishlistId = selectedWishlistId,
+                        onSelectedWishlistChange = { selectedWishlistId = it },
                         wishlistMessage = wishlistMessage,
                         wishlistEntries = wishlistCardEntries,
                         isUpdatingWishlist = isUpdatingWishlist,
@@ -3002,6 +3015,8 @@ private fun CardDetailContent(
     onDismissApiPriceNotice: () -> Unit,
     hideCardNumber: Boolean,
     wishlists: List<WishlistSummary>,
+    selectedWishlistId: String?,
+    onSelectedWishlistChange: (String) -> Unit,
     wishlistEntries: List<WishlistEntryEntity>,
     wishlistMessage: String?,
     isUpdatingWishlist: Boolean,
@@ -3083,6 +3098,9 @@ private fun CardDetailContent(
     }
     var wishlistToRemoveAll by rememberSaveable(displayedCard?.id) {
         mutableStateOf<String?>(null)
+    }
+    var wishlistMenuExpanded by rememberSaveable(displayedCard?.id) {
+        mutableStateOf(false)
     }
 
     when {
@@ -3364,23 +3382,52 @@ private fun CardDetailContent(
                                 )
                             }
                         } else {
-                            wishlists.forEachIndexed { index, wishlist ->
-                                if (index > 0) {
-                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                }
-                                key(wishlist.wishlistId) {
-                                    WishlistCardManagementControls(
-                                        wishlist = wishlist,
-                                        entries = wishlistEntries.filter { it.wishlistId == wishlist.wishlistId },
-                                        cardKey = "${visibleCard.id}|${displayedSetName.orEmpty()}|${displayedCardLanguage}",
-                                        selectedVariantId = displayedSelectedVariantId,
-                                        isUpdating = isUpdatingWishlist,
-                                        isLoading = isLoading,
-                                        onAdd = onAddToWishlist,
-                                        onRemove = onRemoveFromWishlist,
-                                        onRemoveAll = { wishlistToRemoveAll = wishlist.wishlistId }
+                            val selectedWishlist = wishlists.firstOrNull {
+                                it.wishlistId == selectedWishlistId
+                            } ?: wishlists.first()
+                            Box {
+                                OutlinedButton(
+                                    onClick = { wishlistMenuExpanded = true },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Text(
+                                        text = selectedWishlist.name,
+                                        modifier = Modifier.weight(1f),
+                                        textAlign = TextAlign.Start
                                     )
+                                    Text("Ändern".localized())
                                 }
+                                DropdownMenu(
+                                    expanded = wishlistMenuExpanded,
+                                    onDismissRequest = { wishlistMenuExpanded = false }
+                                ) {
+                                    wishlists.forEach { wishlist ->
+                                        DropdownMenuItem(
+                                            text = { Text(wishlist.name) },
+                                            onClick = {
+                                                onSelectedWishlistChange(wishlist.wishlistId)
+                                                wishlistMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+                            key(selectedWishlist.wishlistId) {
+                                WishlistCardManagementControls(
+                                    wishlist = selectedWishlist,
+                                    entries = wishlistEntries.filter {
+                                        it.wishlistId == selectedWishlist.wishlistId
+                                    },
+                                    cardKey = "${visibleCard.id}|${displayedSetName.orEmpty()}|${displayedCardLanguage}",
+                                    selectedVariantId = displayedSelectedVariantId,
+                                    isUpdating = isUpdatingWishlist,
+                                    isLoading = isLoading,
+                                    onAdd = onAddToWishlist,
+                                    onRemove = onRemoveFromWishlist,
+                                    onRemoveAll = {
+                                        wishlistToRemoveAll = selectedWishlist.wishlistId
+                                    }
+                                )
                             }
                         }
                         wishlistMessage

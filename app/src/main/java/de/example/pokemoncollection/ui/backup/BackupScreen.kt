@@ -297,6 +297,8 @@ fun BackupScreen(
                     )
 
                     Text("Erstellt: ${preview.manifest.createdAt}".localized())
+                    Text("${"Profile".localized()}: ${preview.profiles.size}")
+                    Text("${"Wunschlisten".localized()}: ${preview.wishlists.wishlists.size}")
                     Text("Einträge: ${preview.uniqueCardCount}".localized())
                     Text("Karten gesamt: ${preview.totalCardCount}".localized())
 
@@ -317,7 +319,7 @@ fun BackupScreen(
                         Column {
                             Text("Zusammenführen".localized())
                             Text(
-                                text = "Neue Einträge ergänzen, vorhandene Mengen addieren.".localized(),
+                                text = "Neue Profile und Wunschlisten ergänzen; bei gleichen Kartenvarianten gilt die höhere Menge.".localized(),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -335,7 +337,7 @@ fun BackupScreen(
                         Column {
                             Text("Wiederherstellen".localized())
                             Text(
-                                text = "Ersetzt die aktuelle Sammlung vollständig.".localized(),
+                                text = "Ersetzt alle Profile, Wunschlisten und Preiseinstellungen vollständig.".localized(),
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -344,10 +346,10 @@ fun BackupScreen(
                     Text(
                         text = when (uiState.importMode) {
                             BackupImportMode.MERGE ->
-                                "Erneuter Import addiert die Mengen erneut.".localized()
+                                "Wiederholter Import derselben Sicherung erhöht die Mengen nicht erneut.".localized()
 
                             BackupImportMode.RESTORE ->
-                                "Die bisherige Sammlung wird unwiderruflich ersetzt.".localized()
+                                "Alle vorhandenen Profile, Wunschlisten und Preiseinstellungen werden unwiderruflich ersetzt.".localized()
                         },
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
@@ -396,9 +398,9 @@ fun BackupScreen(
             text = {
                 Text(
                     if (isRestore) {
-                        "Die bisherige Sammlung wird unwiderruflich durch das Backup ersetzt.".localized()
+                        "Alle vorhandenen Profile, Wunschlisten und Preiseinstellungen werden unwiderruflich durch das Backup ersetzt.".localized()
                     } else {
-                        "Die Kartenmengen werden zur bestehenden Sammlung addiert.".localized()
+                        "Profile und Wunschlisten werden zusammengeführt; bei gleichen Kartenvarianten gilt die höhere Menge.".localized()
                     }
                 )
             },

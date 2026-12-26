@@ -36,6 +36,9 @@ interface ProfileDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertProfile(profile: ProfileEntity)
 
+    @Query("DELETE FROM profiles")
+    suspend fun deleteAllProfiles()
+
     @Query(
         """
         UPDATE profiles

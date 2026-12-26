@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
+import androidx.room.withTransaction
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import de.example.pokemoncollection.PokemonCollectionApplication
@@ -12,6 +13,8 @@ import de.example.pokemoncollection.data.backup.BackupImportMode
 import de.example.pokemoncollection.data.backup.BackupPreview
 import de.example.pokemoncollection.data.backup.BackupResult
 import de.example.pokemoncollection.data.backup.BackupService
+import de.example.pokemoncollection.data.price.CardPriceDao
+import de.example.pokemoncollection.data.price.CardPriceSettingsEntity
 import de.example.pokemoncollection.ui.common.AppFeedback
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -148,7 +151,6 @@ class BackupViewModel(application: Application) :
 
             try {
                 val result = withContext(Dispatchers.IO) {
-                    val entries = collectionRepository.getAllEntries().first()
                     val priceSettings = pokemonApplication.database.cardPriceDao()
                         .observePriceSettings().first()
 
@@ -158,7 +160,12 @@ class BackupViewModel(application: Application) :
                                 "Die Backup-Datei konnte nicht geöffnet werden."
                             )
 
-                    backupService.exportBackup(outputStream, entries, priceSettings)
+                    backupService.exportBackup(
+                        outputStream = outputStream,
+                        database = pokemonApplication.database,
+                        activeProfileId = collectionRepository.activeProfileId,
+                        priceSettings = priceSettings
+                    )
                 }
 
                 when (result) {
@@ -265,67 +272,17 @@ class BackupViewModel(application: Application) :
             }
 
             try {
-                val entries = preview.collection.entries.map {
-                    it.toEntity()
-                }
                 val importedPriceSettings = preview.settings.cardPriceSettings?.map {
                     it.toEntity()
                 }
 
                 when (currentState.importMode) {
                     BackupImportMode.MERGE -> {
-                        collectionRepository.mergeEntries(entries)
-                        importedPriceSettings.orEmpty().forEach { incoming ->
-                            val priceDao = pokemonApplication.database.cardPriceDao()
-                            if (incoming.manualPrice != null) {
-                                priceDao.setManualPrice(
-                                    catalog = incoming.catalog,
-                                    setId = incoming.setId,
-                                    cardId = incoming.cardId,
-                                    variantId = incoming.variantId,
-                                    price = incoming.manualPrice,
-                                    updatedAt = incoming.manualPriceUpdatedAt
-                                )
-                            }
-                            if (incoming.excludedFromValuation) {
-                                priceDao.setExcludedFromValuation(
-                                    catalog = incoming.catalog,
-                                    setId = incoming.setId,
-                                    cardId = incoming.cardId,
-                                    variantId = incoming.variantId,
-                                    excluded = true
-                                )
-                            }
-                        }
+                        mergeBackup(preview, importedPriceSettings)
                     }
 
                     BackupImportMode.RESTORE -> {
-                        collectionRepository.replaceAllEntries(entries)
-                        if (importedPriceSettings != null) {
-                            val priceDao = pokemonApplication.database.cardPriceDao()
-                            priceDao.deleteAllPriceSettings()
-                            importedPriceSettings.forEach { incoming ->
-                                if (incoming.manualPrice != null) {
-                                    priceDao.setManualPrice(
-                                        catalog = incoming.catalog,
-                                        setId = incoming.setId,
-                                        cardId = incoming.cardId,
-                                        variantId = incoming.variantId,
-                                        price = incoming.manualPrice,
-                                        updatedAt = incoming.manualPriceUpdatedAt
-                                    )
-                                }
-                                if (incoming.excludedFromValuation) {
-                                    priceDao.setExcludedFromValuation(
-                                        catalog = incoming.catalog,
-                                        setId = incoming.setId,
-                                        cardId = incoming.cardId,
-                                        variantId = incoming.variantId,
-                                        excluded = true
-                                    )
-                                }
-                            }
-                        }
+                        restoreBackup(preview, importedPriceSettings)
                     }
                 }
 
@@ -371,6 +328,175 @@ class BackupViewModel(application: Application) :
                 message = message,
                 messageIsError = true
             )
+        }
+    }
+
+    private suspend fun mergeBackup(
+        preview: BackupPreview,
+        importedPriceSettings: List<CardPriceSettingsEntity>?
+    ) {
+        val database = pokemonApplication.database
+        val profileDao = database.profileDao()
+        val collectionDao = database.collectionDao()
+        val wishlistDao = database.wishlistDao()
+        val priceDao = database.cardPriceDao()
+        val isLegacyBackup = preview.collection.profiles == null
+        val profiles = if (isLegacyBackup) {
+            preview.profiles.map { it.copy(profileId = collectionRepository.activeProfileId) }
+        } else {
+            preview.profiles
+        }
+
+        database.withTransaction {
+            val existingProfiles = profileDao.getAllProfiles().toMutableList()
+            profiles.forEach { incoming ->
+                val existing = existingProfiles.firstOrNull {
+                    it.profileId == incoming.profileId
+                } ?: existingProfiles.firstOrNull {
+                    it.name.equals(incoming.name, ignoreCase = true)
+                }
+                val destinationId = if (existing == null) {
+                    val imported = incoming.toEntity()
+                    profileDao.insertProfile(imported)
+                    existingProfiles += imported
+                    imported.profileId
+                } else {
+                    val nameIsAvailable = existingProfiles.none {
+                        it.profileId != existing.profileId &&
+                            it.name.equals(incoming.name, ignoreCase = true)
+                    }
+                    if (
+                        !isLegacyBackup &&
+                        nameIsAvailable &&
+                        existing.name != incoming.name &&
+                        existing.profileId == incoming.profileId
+                    ) {
+                        profileDao.renameProfile(
+                            incoming.profileId,
+                            incoming.name,
+                            incoming.updatedAt
+                        )
+                        existingProfiles[existingProfiles.indexOf(existing)] =
+                            existing.copy(name = incoming.name, updatedAt = incoming.updatedAt)
+                    }
+                    existing.profileId
+                }
+                collectionDao.mergeSnapshotEntries(
+                    destinationId,
+                    incoming.entries.map { it.toEntity() }
+                )
+            }
+
+            val existingWishlists = wishlistDao.getAllWishlists().toMutableList()
+            preview.wishlists.wishlists.forEach { incoming ->
+                val existing = existingWishlists.firstOrNull {
+                    it.wishlistId == incoming.wishlistId
+                } ?: existingWishlists.firstOrNull {
+                    it.name.equals(incoming.name, ignoreCase = true)
+                }
+                val destination = if (existing == null) {
+                    incoming.toEntity().also {
+                        wishlistDao.insertWishlist(it)
+                        existingWishlists += it
+                    }
+                } else {
+                    existing
+                }
+                incoming.entries.forEach { entry ->
+                    val imported = entry.toEntity(destination.wishlistId)
+                    val stored = wishlistDao.getEntry(
+                        wishlistId = destination.wishlistId,
+                        catalog = imported.catalog,
+                        setId = imported.setId,
+                        cardId = imported.cardId,
+                        variantId = imported.variantId
+                    )
+                    wishlistDao.upsertEntry(
+                        if (stored == null) imported
+                        else imported.copy(
+                            quantity = maxOf(stored.quantity, imported.quantity)
+                        )
+                    )
+                }
+            }
+
+            applyPriceSettings(priceDao, importedPriceSettings)
+        }
+    }
+
+    private suspend fun restoreBackup(
+        preview: BackupPreview,
+        importedPriceSettings: List<CardPriceSettingsEntity>?
+    ) {
+        val database = pokemonApplication.database
+        val priceDao = database.cardPriceDao()
+        var restoredActiveProfileId: String? = null
+
+        database.withTransaction {
+            if (preview.collection.profiles == null) {
+                collectionRepository.replaceAllEntries(preview.collection.entries.map {
+                    it.toEntity()
+                })
+            } else {
+                val profileDao = database.profileDao()
+                val collectionDao = database.collectionDao()
+                collectionDao.clearAllCollections()
+                profileDao.deleteAllProfiles()
+                preview.profiles.forEach { profile ->
+                    profileDao.insertProfile(profile.toEntity())
+                    collectionDao.upsertEntries(
+                        profile.entries.map { it.toEntity().copy(profileId = profile.profileId) }
+                    )
+                }
+                restoredActiveProfileId = preview.collection.activeProfileId
+                    ?.takeIf { id -> preview.profiles.any { it.profileId == id } }
+                    ?: preview.profiles.first().profileId
+
+                val wishlistDao = database.wishlistDao()
+                wishlistDao.deleteAllEntries()
+                wishlistDao.deleteAllWishlists()
+                preview.wishlists.wishlists.forEach { wishlist ->
+                    wishlistDao.insertWishlist(wishlist.toEntity())
+                    wishlistDao.upsertEntries(
+                        wishlist.entries.map { it.toEntity(wishlist.wishlistId) }
+                    )
+                }
+            }
+            if (importedPriceSettings != null) {
+                priceDao.deleteAllPriceSettings()
+            }
+            applyPriceSettings(priceDao, importedPriceSettings)
+        }
+
+        restoredActiveProfileId?.let {
+            pokemonApplication.profileRepository.setActiveProfile(it)
+        }
+    }
+
+    private suspend fun applyPriceSettings(
+        priceDao: CardPriceDao,
+        settings: List<CardPriceSettingsEntity>?
+    ) {
+        settings.orEmpty().forEach { incoming ->
+            if (incoming.manualPrice != null) {
+                priceDao.setManualPrice(
+                    catalog = incoming.catalog,
+                    setId = incoming.setId,
+                    cardId = incoming.cardId,
+                    variantId = incoming.variantId,
+                    price = incoming.manualPrice,
+                    updatedAt = incoming.manualPriceUpdatedAt
+                )
+            }
+            if (incoming.excludedFromValuation) {
+                priceDao.setExcludedFromValuation(
+                    catalog = incoming.catalog,
+                    setId = incoming.setId,
+                    cardId = incoming.cardId,
+                    variantId = incoming.variantId,
+                    excluded = true
+                )
+            }
         }
     }
 }

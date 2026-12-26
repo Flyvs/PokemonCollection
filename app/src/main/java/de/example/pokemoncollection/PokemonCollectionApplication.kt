@@ -41,6 +41,7 @@ class PokemonCollectionApplication :
         AutoBackupManager(
             context = this,
             collectionRepository = collectionRepository,
+            database = database,
             cardPriceDao = database.cardPriceDao(),
             preferences = autoBackupPreferences,
             applicationScope = applicationScope

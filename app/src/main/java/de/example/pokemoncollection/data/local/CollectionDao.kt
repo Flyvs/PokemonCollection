@@ -125,6 +125,9 @@ interface CollectionDao {
     @Query("DELETE FROM collection_entries WHERE profileId = :profileId")
     suspend fun clearCollection(profileId: String)
 
+    @Query("DELETE FROM collection_entries")
+    suspend fun clearAllCollections()
+
     @Transaction
     suspend fun mergeEntries(profileId: String, entries: List<CollectionEntryEntity>) {
         entries.forEach { incomingEntry ->
@@ -149,6 +152,33 @@ interface CollectionDao {
                 )
             } else {
                 upsertEntry(incoming)
+            }
+        }
+    }
+
+    @Transaction
+    suspend fun mergeSnapshotEntries(profileId: String, entries: List<CollectionEntryEntity>) {
+        entries.forEach { incomingEntry ->
+            val incoming = incomingEntry.copy(profileId = profileId)
+            val existing = getEntry(
+                profileId = profileId,
+                catalog = incoming.catalog,
+                setId = incoming.setId,
+                cardId = incoming.cardId,
+                variantId = incoming.variantId
+            )
+
+            if (existing == null) {
+                upsertEntry(incoming)
+            } else if (incoming.quantity > existing.quantity) {
+                updateQuantity(
+                    profileId = profileId,
+                    catalog = incoming.catalog,
+                    setId = incoming.setId,
+                    cardId = incoming.cardId,
+                    variantId = incoming.variantId,
+                    quantity = incoming.quantity
+                )
             }
         }
     }

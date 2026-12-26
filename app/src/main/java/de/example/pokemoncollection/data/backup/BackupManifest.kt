@@ -10,10 +10,11 @@ data class BackupManifest(
 ) {
     companion object {
         const val FORMAT = "pokemon-collection-backup"
-        const val CURRENT_VERSION = 1
+        const val CURRENT_VERSION = 2
 
         const val COLLECTION_FILE = "collection.json"
         const val SETTINGS_FILE = "settings.json"
+        const val WISHLISTS_FILE = "wishlists.json"
         const val MANIFEST_FILE = "manifest.json"
     }
 }

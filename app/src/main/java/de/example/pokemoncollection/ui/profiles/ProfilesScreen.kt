@@ -10,6 +10,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -179,6 +180,10 @@ private fun WishlistsContent(
 
     val selectedWishlist = uiState.wishlists.firstOrNull { it.wishlistId == selectedWishlistId }
     if (selectedWishlistId != null && selectedWishlist == null && !uiState.isLoading) {
+        selectedWishlistId = null
+    }
+
+    BackHandler(enabled = selectedWishlist != null) {
         selectedWishlistId = null
     }
 

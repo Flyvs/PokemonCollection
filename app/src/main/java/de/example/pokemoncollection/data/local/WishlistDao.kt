@@ -33,6 +33,15 @@ interface WishlistDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertWishlist(wishlist: WishlistEntity)
 
+    @Upsert
+    suspend fun upsertWishlist(wishlist: WishlistEntity)
+
+    @Query("DELETE FROM wishlists")
+    suspend fun deleteAllWishlists()
+
+    @Query("DELETE FROM wishlist_entries")
+    suspend fun deleteAllEntries()
+
     @Query("UPDATE wishlists SET name = :name, updatedAt = :updatedAt WHERE wishlistId = :wishlistId")
     suspend fun renameWishlist(wishlistId: String, name: String, updatedAt: Long)
 
@@ -75,6 +84,9 @@ interface WishlistDao {
 
     @Upsert
     suspend fun upsertEntry(entry: WishlistEntryEntity)
+
+    @Upsert
+    suspend fun upsertEntries(entries: List<WishlistEntryEntity>)
 
     @Query("""
         UPDATE wishlist_entries SET quantity = :quantity

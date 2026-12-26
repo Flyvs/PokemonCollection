@@ -2,6 +2,7 @@ package de.example.pokemoncollection.data.backup
 
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import androidx.room.withTransaction
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -9,10 +10,12 @@ import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
+import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import de.example.pokemoncollection.data.price.CardPriceSettingsEntity
+import de.example.pokemoncollection.data.local.CollectionDatabase
 
 class BackupService {
 
@@ -27,17 +30,43 @@ class BackupService {
 
     suspend fun exportBackup(
         outputStream: OutputStream,
-        entries: List<de.example.pokemoncollection.data.local.CollectionEntryEntity>,
+        database: CollectionDatabase,
+        activeProfileId: String,
         priceSettings: List<CardPriceSettingsEntity> = emptyList()
     ): BackupResult = withContext(Dispatchers.IO) {
         try {
-            validateCollection(entries)
+            val snapshot = database.withTransaction {
+                val profiles = database.profileDao().getAllProfiles()
+                require(profiles.isNotEmpty()) { "Es ist kein Sammlungsprofil vorhanden." }
 
-            val collectionDto = BackupCollectionDto(
-                entries = entries.map {
-                    BackupCollectionEntryDto.fromEntity(it)
+                val profileDtos = profiles.map { profile ->
+                    BackupProfileDto.fromEntity(
+                        profile,
+                        database.collectionDao().getEntriesForProfile(profile.profileId)
+                    )
                 }
+                val exportedActiveProfileId = profiles
+                    .firstOrNull { it.profileId == activeProfileId }
+                    ?.profileId
+                    ?: profiles.first().profileId
+                val wishlistDtos = database.wishlistDao().getAllWishlists().map { wishlist ->
+                    BackupWishlistDto.fromEntity(
+                        wishlist,
+                        database.wishlistDao().getEntries(wishlist.wishlistId)
+                    )
+                }
+                Triple(profileDtos, exportedActiveProfileId, wishlistDtos)
+            }
+            val (profileDtos, exportedActiveProfileId, wishlistDtos) = snapshot
+            val collectionDto = BackupCollectionDto(
+                entries = emptyList(),
+                profiles = profileDtos,
+                activeProfileId = exportedActiveProfileId
             )
+            val wishlistsDto = BackupWishlistsDto(wishlistDtos)
+
+            validateProfiles(profileDtos)
+            validateWishlists(wishlistsDto)
 
             val settingsDto = BackupSettingsDto(
                 cardPriceSettings = priceSettings
@@ -49,7 +78,8 @@ class BackupService {
                 createdAt = Instant.now().toString(),
                 contents = listOf(
                     BackupManifest.COLLECTION_FILE,
-                    BackupManifest.SETTINGS_FILE
+                    BackupManifest.SETTINGS_FILE,
+                    BackupManifest.WISHLISTS_FILE
                 )
             )
 
@@ -57,11 +87,14 @@ class BackupService {
                 writeJsonEntry(zip, BackupManifest.MANIFEST_FILE, manifest)
                 writeJsonEntry(zip, BackupManifest.COLLECTION_FILE, collectionDto)
                 writeJsonEntry(zip, BackupManifest.SETTINGS_FILE, settingsDto)
+                writeJsonEntry(zip, BackupManifest.WISHLISTS_FILE, wishlistsDto)
             }
 
             BackupResult.ExportSuccess(
-                entryCount = entries.size,
-                totalCardCount = entries.sumOf { it.quantity.toLong() }
+                entryCount = profileDtos.sumOf { it.entries.size },
+                totalCardCount = profileDtos.sumOf { profile ->
+                    profile.entries.sumOf { it.quantity.toLong() }
+                }
             )
         } catch (exception: CancellationException) {
             throw exception
@@ -85,6 +118,7 @@ class BackupService {
 
                 val settingsJson = files[BackupManifest.SETTINGS_FILE]
                     ?: throw IllegalArgumentException("Die Datei settings.json fehlt.")
+                val wishlistsJson = files[BackupManifest.WISHLISTS_FILE]
 
                 val manifest = gson.fromJson(
                     manifestJson.toString(Charsets.UTF_8),
@@ -103,13 +137,48 @@ class BackupService {
                     BackupSettingsDto::class.java
                 ) ?: throw IllegalArgumentException("Die Einstellungsdaten sind ungültig.")
 
-                validateCollection(collection.entries.map { it.toEntity() })
+                val wishlists = if (manifest.formatVersion >= 2) {
+                    val json = wishlistsJson
+                        ?: throw IllegalArgumentException("Die Datei wishlists.json fehlt.")
+                    gson.fromJson(
+                        json.toString(Charsets.UTF_8),
+                        BackupWishlistsDto::class.java
+                    ) ?: throw IllegalArgumentException("Die Wunschlistendaten sind ungültig.")
+                } else {
+                    BackupWishlistsDto(emptyList())
+                }
+
+                if (manifest.formatVersion >= 2 && collection.profiles == null) {
+                    throw IllegalArgumentException(
+                        "Das Backup enthält keine vollständigen Sammlungsprofile."
+                    )
+                }
+                if (manifest.formatVersion >= 2 && collection.activeProfileId.isNullOrBlank()) {
+                    throw IllegalArgumentException(
+                        "Das Backup enthält kein aktives Sammlungsprofil."
+                    )
+                }
+                if (collection.profiles != null) {
+                    validateProfiles(collection.profiles)
+                    if (
+                        collection.activeProfileId != null &&
+                        collection.profiles.none { it.profileId == collection.activeProfileId }
+                    ) {
+                        throw IllegalArgumentException(
+                            "Das aktive Profil ist im Backup nicht enthalten."
+                        )
+                    }
+                } else {
+                    validateCollection(collection.entries.map { it.toEntity() })
+                }
+                validateWishlists(wishlists)
 
                 BackupResult.PreviewReady(
                     BackupPreview(
                         manifest = manifest,
                         collection = collection,
-                        settings = settings
+                        settings = settings,
+                        wishlists = wishlists
                     )
                 )
             } catch (exception: CancellationException) {
@@ -141,7 +210,8 @@ class BackupService {
         val allowedFiles = setOf(
             BackupManifest.MANIFEST_FILE,
             BackupManifest.COLLECTION_FILE,
-            BackupManifest.SETTINGS_FILE
+            BackupManifest.SETTINGS_FILE,
+            BackupManifest.WISHLISTS_FILE
         )
 
         ZipInputStream(inputStream).use { zip ->
@@ -199,7 +269,7 @@ class BackupService {
             )
         }
 
-        if (manifest.formatVersion != BackupManifest.CURRENT_VERSION) {
+        if (manifest.formatVersion !in 1..BackupManifest.CURRENT_VERSION) {
             throw IllegalArgumentException(
                 "Die Backupversion ${manifest.formatVersion} wird nicht unterstützt."
             )
@@ -213,9 +283,13 @@ class BackupService {
             )
         }
 
-        val requiredFiles = setOf(
+        val requiredFiles = if (manifest.formatVersion == 1) setOf(
             BackupManifest.COLLECTION_FILE,
             BackupManifest.SETTINGS_FILE
+        ) else setOf(
+            BackupManifest.COLLECTION_FILE,
+            BackupManifest.SETTINGS_FILE,
+            BackupManifest.WISHLISTS_FILE
         )
 
         if (
@@ -262,6 +336,67 @@ class BackupService {
                 throw IllegalArgumentException(
                     "Das Backup enthält einen doppelten Karteneintrag."
                 )
+            }
+        }
+    }
+
+    private fun validateProfiles(profiles: List<BackupProfileDto>) {
+        if (profiles.isEmpty()) {
+            throw IllegalArgumentException("Das Backup enthält keine Sammlungsprofile.")
+        }
+        val profileIds = mutableSetOf<String>()
+        val profileNames = mutableSetOf<String>()
+        profiles.forEach { profile ->
+            if (profile.profileId.isBlank() || profile.name.isBlank()) {
+                throw IllegalArgumentException(
+                    "Ein Sammlungsprofil enthält unvollständige Angaben."
+                )
+            }
+            if (!profileIds.add(profile.profileId)) {
+                throw IllegalArgumentException("Das Backup enthält ein doppeltes Profil.")
+            }
+            if (!profileNames.add(profile.name.lowercase(Locale.ROOT))) {
+                throw IllegalArgumentException("Das Backup enthält doppelte Profilnamen.")
+            }
+            validateCollection(profile.entries.map { it.toEntity() })
+        }
+    }
+
+    private fun validateWishlists(wishlists: BackupWishlistsDto) {
+        val wishlistIds = mutableSetOf<String>()
+        val wishlistNames = mutableSetOf<String>()
+        wishlists.wishlists.forEach { wishlist ->
+            if (wishlist.wishlistId.isBlank() || wishlist.name.isBlank()) {
+                throw IllegalArgumentException(
+                    "Eine Wunschliste enthält unvollständige Angaben."
+                )
+            }
+            if (!wishlistIds.add(wishlist.wishlistId)) {
+                throw IllegalArgumentException("Das Backup enthält eine doppelte Wunschliste.")
+            }
+            if (!wishlistNames.add(wishlist.name.lowercase(Locale.ROOT))) {
+                throw IllegalArgumentException("Das Backup enthält doppelte Wunschlistennamen.")
+            }
+
+            val entryKeys = mutableSetOf<List<String>>()
+            wishlist.entries.forEach { entry ->
+                if (
+                    entry.cardId.isBlank() ||
+                    entry.variantId.isBlank() ||
+                    entry.setId.isBlank() ||
+                    entry.catalog.isBlank() ||
+                    entry.quantity !in 1..999
+                ) {
+                    throw IllegalArgumentException(
+                        "Ein Wunschlisteneintrag enthält ungültige Kartendaten."
+                    )
+                }
+                val key = listOf(entry.catalog, entry.setId, entry.cardId, entry.variantId)
+                if (!entryKeys.add(key)) {
+                    throw IllegalArgumentException(
+                        "Das Backup enthält einen doppelten Wunschlisteneintrag."
+                    )
+                }
             }
         }
     }

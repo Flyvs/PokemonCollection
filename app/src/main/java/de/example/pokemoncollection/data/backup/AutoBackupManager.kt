@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
 import de.example.pokemoncollection.data.local.CollectionRepository
+import de.example.pokemoncollection.data.local.CollectionDatabase
 import de.example.pokemoncollection.data.price.CardPriceDao
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -24,6 +25,7 @@ import java.time.format.DateTimeFormatter
 class AutoBackupManager(
     context: Context,
     private val collectionRepository: CollectionRepository,
+    private val database: CollectionDatabase,
     private val cardPriceDao: CardPriceDao,
     private val preferences: AutoBackupPreferences,
     private val applicationScope: CoroutineScope
@@ -90,7 +92,6 @@ class AutoBackupManager(
             }
             .forEach { it.delete() }
 
-        val entries = collectionRepository.getAllEntries().first()
         val priceSettings = cardPriceDao.observePriceSettings().first()
         val timestamp = LocalDateTime.now().format(FILE_TIMESTAMP_FORMAT)
         val fileName = "$BACKUP_FILE_PREFIX$timestamp.zip"
@@ -102,7 +103,14 @@ class AutoBackupManager(
             val outputStream = contentResolver.openOutputStream(backupFile.uri, "w")
                 ?: throw IllegalStateException("Der Backup-Ordner konnte nicht geöffnet werden.")
 
-            when (val result = backupService.exportBackup(outputStream, entries, priceSettings)) {
+            when (
+                val result = backupService.exportBackup(
+                    outputStream = outputStream,
+                    database = database,
+                    activeProfileId = collectionRepository.activeProfileId,
+                    priceSettings = priceSettings
+                )
+            ) {
                 is BackupResult.ExportSuccess -> Unit
                 is BackupResult.Failure -> throw IllegalStateException(result.message)
                 is BackupResult.PreviewReady -> throw IllegalStateException(
