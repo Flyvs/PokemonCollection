@@ -10,13 +10,16 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -26,9 +29,10 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -45,6 +49,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -399,13 +405,23 @@ private fun ProfileCard(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                if (!isActive) {
-                    OutlinedIconButton(onClick = onActivate, modifier = Modifier.weight(1f)) {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = "Profil aktivieren".localized()
-                        )
-                    }
+                OutlinedIconButton(
+                    onClick = onActivate,
+                    enabled = !isActive,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = if (isActive) {
+                            Icons.Default.CheckCircle
+                        } else {
+                            Icons.Default.RadioButtonUnchecked
+                        },
+                        contentDescription = if (isActive) {
+                            "Ausgewähltes Profil".localized()
+                        } else {
+                            "Profil auswählen".localized()
+                        }
+                    )
                 }
                 OutlinedIconButton(onClick = onSend, enabled = canSend, modifier = Modifier.weight(1f)) {
                     Icon(
@@ -419,13 +435,34 @@ private fun ProfileCard(
                         contentDescription = "Profil umbenennen".localized()
                     )
                 }
-                if (canDelete && !isActive) {
-                    OutlinedIconButton(onClick = onDelete, modifier = Modifier.weight(1f)) {
+                OutlinedIconButton(
+                    onClick = onDelete,
+                    enabled = canDelete,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    val deleteIconTint = if (canDelete) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                    Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Default.Delete,
                             contentDescription = "Profil löschen".localized(),
-                            tint = MaterialTheme.colorScheme.error
+                            tint = deleteIconTint,
+                            modifier = Modifier.size(24.dp)
                         )
+                        if (!canDelete) {
+                            Canvas(Modifier.size(30.dp)) {
+                                drawLine(
+                                    color = deleteIconTint,
+                                    start = Offset(0f, size.height),
+                                    end = Offset(size.width, 0f),
+                                    strokeWidth = 2.dp.toPx(),
+                                    cap = StrokeCap.Round
+                                )
+                            }
+                        }
                     }
                 }
             }
